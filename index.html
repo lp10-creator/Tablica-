@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="manifest" href="./manifest.json">
+    <title>Tablica Taktyczna MVP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b1120;
+            color: #f8fafc;
+            overscroll-behavior: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        canvas {
+            touch-action: none;
+            display: block;
+            cursor: crosshair;
+        }
+        .tool-btn {
+            transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .tool-btn:active {
+            transform: scale(0.94);
+        }
+        .tool-btn.active {
+            background-color: #10b981;
+            color: #052e16;
+            border-color: #34d399;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="h-[100dvh] w-screen overflow-hidden flex flex-col bg-slate-950">
+
+    <!-- Górny pasek narzędzi / akcji -->
+    <header class="shrink-0 bg-slate-900/95 border-b border-slate-800 px-2.5 sm:px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 max-w-full overflow-x-auto no-scrollbar">
+            <button onclick="toggleNavDrawer()" title="Menu boczne: Tablica / Indywidualne i Grupy"
+                class="tool-btn shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-emerald-300 hover:bg-slate-700 flex items-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+                <span id="navActiveLabel" class="hidden sm:inline">Tablica</span>
+            </button>
+
+            <div class="hidden sm:flex items-center gap-2 pr-2 border-r border-slate-700">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <line x1="12" y1="4" x2="12" y2="20"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-sm tracking-tight text-white">TAKTYKA</span>
+            </div>
+
+            <div id="boardControlsGroup" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0" title="Wybierz środowisko pracy">
+                    <button id="modeMatch" onclick="setAppMode('match')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all bg-emerald-600 text-white shadow">
+                        1. Mecz
+                    </button>
+                    <button id="modeDrill" onclick="setAppMode('drill')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all text-slate-400 hover:text-white">
+                        2. Ćwiczenia
+                    </button>
+                    <button id="modeSetpiece" onclick="setAppMode('setpiece')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all text-slate-400 hover:text-white">
+                        3. SFG
+                    </button>
+                </div>
+
+                <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0">
+                    <button id="btnFullPitch" onclick="setPitchMode('full')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white shadow">
+                        Całe
+                    </button>
+                    <button id="btnHalfPitch" onclick="setPitchMode('half')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
+                        Połowa
+                    </button>
+                </div>
+
+                <button id="btnPitchTheme" onclick="togglePitchTheme()" title="Zmień kolor boiska (zielone / białe)"
+                    class="tool-btn shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 hover:bg-slate-700 flex items-center gap-1.5">
+                    <span id="pitchThemeDot" class="w-3 h-3 rounded-full bg-white border border-slate-400"></span>
+                    <span id="pitchThemeLabel" class="hidden sm:inline">Białe</span>
+                </button>
+
+                <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 gap-0.5 shrink-0" title="Rozmiar zawodników i piłki (25%-175%)">
+                    <span class="text-[10px] font-bold text-slate-400 px-1">Pion</span>
+                    <button onclick="changePlayerScale(-0.1)" class="w-6 h-7 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white font-bold text-sm flex items-center justify-center">−</button>
+                    <span id="scaleLabel" class="text-[11px] font-bold text-slate-200 w-9 text-center">100%</span>
+                    <button onclick="changePlayerScale(0.1)" class="w-6 h-7 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white font-bold text-sm flex items-center justify-center">+</button>
+                </div>
+
+                <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 gap-0.5 shrink-0" title="Rozmiar pachołków, tyczek i bramek (25%-175%)">
+                    <span class="text-[10px] font-bold text-amber-400 px-1">Sprz</span>
+                    <button onclick="changeEquipScale(-0.1)" class="w-6 h-7 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white font-bold text-sm flex items-center justify-center">−</button>
+                    <span id="equipScaleLabel" class="text-[11px] font-bold text-amber-300 w-9 text-center">100%</span>
+                    <button onclick="changeEquipScale(0.1)" class="w-6 h-7 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white font-bold text-sm flex items-center justify-center">+</button>
+                </div>
+
+                <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 gap-0.5 shrink-0" title="Zoom boiska (2 palce lub przyciski)">
+                    <button onclick="changeZoom(-0.25)" class="w-7 h-7 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white font-bold text-sm flex items-center justify-center">−</button>
+                    <button onclick="resetZoom()" id="zoomLabel" title="Resetuj widok do 100%" class="text-[11px] font-bold text-emerald-400 hover:text-emerald-300 w-10 text-center">100%</button>
+                    <button onclick="changeZoom(0.25)" class="w-7 h-7 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white font-bold text-sm flex items-center justify-center">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 ml-auto shrink-0">
+            <div id="boardActionGroup" class="flex items-center gap-1.5">
+                <button id="btnUndo" onclick="undo()" title="Cofnij (Ctrl+Z)" disabled
+                    class="tool-btn p-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 disabled:opacity-35 disabled:pointer-events-none hover:bg-slate-700">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+                    </svg>
+                </button>
+                <button id="btnRedo" onclick="redo()" title="Ponów (Ctrl+Y)" disabled
+                    class="tool-btn p-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 disabled:opacity-35 disabled:pointer-events-none hover:bg-slate-700">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/>
+                    </svg>
+                </button>
+                <button onclick="openClearModal()" title="Wyczyść tablicę"
+                    class="tool-btn p-2 rounded-xl bg-slate-800 border border-slate-700 text-rose-400 hover:bg-rose-500/20 hover:border-rose-500/40">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                    </svg>
+                </button>
+            </div>
+            <button onclick="openLibraryModal()" title="Lokalna biblioteka zapisanych ćwiczeń"
+                class="tool-btn px-2.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-500/40 text-indigo-300 font-bold text-xs flex items-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+                </svg>
+                <span class="hidden sm:inline">Biblioteka</span>
+            </button>
+            <button id="btnExportPngHeader" onclick="exportPNG()" title="Pobierz obraz PNG"
+                class="tool-btn px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-950/50">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span class="hidden sm:inline">PNG</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Menu boczne -->
+    <div id="navDrawerBackdrop" onclick="closeNavDrawer()" class="hidden fixed inset-0 bg-slate-950/70 z-40"></div>
+    <nav id="navDrawer" class="hidden fixed top-0 left-0 bottom-0 w-72 bg-slate-900 border-r border-slate-800 z-50 p-4 flex flex-col gap-3 shadow-2xl">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div>
+                <div class="text-sm font-extrabold text-white">Moduły aplikacji</div>
+                <div class="text-[11px] text-slate-400">Przełącz tryb pracy</div>
+            </div>
+            <button onclick="closeNavDrawer()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold">×</button>
+        </div>
+
+        <button id="navBtnBoard" onclick="switchWorkspace('board')"
+            class="w-full text-left px-3.5 py-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 font-bold text-sm flex items-center justify-between">
+            <span>⚽ Tablica taktyczna</span>
+            <span class="text-[10px] uppercase tracking-wider">Aktywne</span>
+        </button>
+
+        <button id="navBtnTraining" onclick="switchWorkspace('training')"
+            class="w-full text-left px-3.5 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-200 hover:bg-slate-800 font-bold text-sm flex items-center justify-between">
+            <span>🎯 Indywidualne i Grupy</span>
+            <span id="navPlayersBadge" class="text-[11px] px-2 py-0.5 rounded-md bg-slate-950 text-slate-300">0</span>
+        </button>
+
+        <div class="mt-2 p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400 space-y-1.5">
+            <div class="font-bold text-slate-200">Legenda kropek świeżości</div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span><span>0–14 dni (świeży wpis)</span></div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span><span>15–42 dni (2–6 tygodni)</span></div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span><span>&gt;42 dni lub brak wpisu</span></div>
+        </div>
+
+        <div class="mt-auto pt-3 border-t border-slate-800 text-[11px] text-slate-500">
+            Kropka zawodnika liczy tylko jego trening indywidualny. Kropka grupy liczy tylko trening grupowy.
+        </div>
+    </nav>
+
+    <!-- WIDOK 1: Tablica -->
+    <main id="boardWorkspace" class="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden relative">
+        <div id="canvasWrapper" class="flex-1 min-h-0 min-w-0 flex items-center justify-center p-2 sm:p-4 bg-slate-950 relative overflow-hidden">
+            <canvas id="pitchCanvas" class="rounded-xl shadow-2xl border border-slate-800/80"></canvas>
+
+            <div id="toolHint" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-slate-900/85 border border-slate-700/80 text-[11px] font-medium text-slate-300 backdrop-blur-sm shadow-lg whitespace-nowrap">
+                Przesuwaj pionki • 2× kliknij numer lub tekst, aby zmienić
+            </div>
+
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-slate-900/90 border border-slate-700/80 backdrop-blur-sm px-2 py-1.5 rounded-xl shadow-xl z-10 max-w-[95%] overflow-x-auto no-scrollbar">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-1 hidden sm:inline">Klatki:</span>
+                <div id="framesList" class="flex items-center gap-1"></div>
+                <button onclick="addFrame()" title="Dodaj nową klatkę (kopiuje aktualny układ)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold shrink-0">+ Klatka</button>
+                <button onclick="togglePlayAnimation()" id="btnPlayAnim" title="Odtwórz płynną animację między klatkami" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-500/40 text-sky-300 text-[11px] font-bold shrink-0 flex items-center gap-1">▶ Odtwórz</button>
+                <button onclick="exportVideo()" id="btnExportVideo" title="Zapisz prezentację ruchu jako wideo (.webm)" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 text-[11px] font-bold shrink-0">⏺ Wideo</button>
+                <button onclick="openNotesModal()" id="btnNotes" title="Dodatkowa strona z notatkami i opisem ćwiczenia" class="px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/35 border border-violet-500/40 text-violet-300 text-[11px] font-bold shrink-0">📝 Notatki</button>
+                <button onclick="deleteCurrentFrame()" id="btnDelFrame" title="Usuń bieżącą klatkę" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/25 border border-slate-700 text-rose-400 text-[11px] font-bold shrink-0 disabled:opacity-30 disabled:pointer-events-none">×</button>
+            </div>
+        </div>
+
+        <aside class="shrink-0 bg-slate-900 border-t md:border-t-0 md:border-l border-slate-800 p-2 md:p-3 flex md:flex-col items-center gap-2 overflow-x-auto md:overflow-y-auto no-scrollbar z-20 md:w-24">
+            <button data-tool="select" onclick="setTool('select')" class="tool-btn active shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+                </svg>
+                <span class="text-[10px] font-semibold leading-none">Ruch</span>
+            </button>
+
+            <button data-tool="text" onclick="setTool('text')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>
+                </svg>
+                <span class="text-[10px] font-semibold leading-none">Tekst</span>
+            </button>
+
+            <div class="w-px h-10 md:w-full md:h-px bg-slate-800 shrink-0"></div>
+
+            <button data-tool="teamA" onclick="setTool('teamA')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
+                <div class="w-6 h-6 rounded-full bg-yellow-400 border-2 border-blue-950 flex items-center justify-center text-[11px] font-extrabold text-blue-950 shadow">A</div>
+                <span class="text-[10px] font-semibold leading-none">Dr. A</span>
+            </button>
+
+            <button data-tool="teamB" onclick="setTool('teamB')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
+                <div class="w-6 h-6 rounded-full bg-red-600 border-2 border-white flex items-center justify-center text-[11px] font-extrabold text-white shadow">B</div>
+                <span class="text-[10px] font-semibold leading-none">Dr. B</span>
+            </button>
+
+            <button data-tool="ball" onclick="setTool('ball')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
+                <svg class="w-6 h-6" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+                    <polygon points="12,7 16,10 14.5,14.5 9.5,14.5 8,10" fill="#0f172a"/>
+                    <line x1="12" y1="7" x2="12" y2="2" stroke="#0f172a" stroke-width="1.4"/>
+                    <line x1="16" y1="10" x2="21" y2="8.5" stroke="#0f172a" stroke-width="1.4"/>
+                    <line x1="14.5" y1="14.5" x2="18" y2="19" stroke="#0f172a" stroke-width="1.4"/>
+                    <line x1="9.5" y1="14.5" x2="6" y2="19" stroke="#0f172a" stroke-width="1.4"/>
+                    <line x1="8" y1="10" x2="3" y2="8.5" stroke="#0f172a" stroke-width="1.4"/>
+                </svg>
+                <span class="text-[10px] font-semibold leading-none">Piłka</span>
+            </button>
+
+            <div data-mode-group="drill" class="hidden flex md:flex-col items-center gap-2 shrink-0">
+                <div class="w-px h-10 md:w-full md:h-px bg-slate-800 shrink-0"></div>
+                <button data-tool="markerX" onclick="setTool('markerX')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round">
+                        <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+                    </svg>
+                    <span class="text-[10px] font-semibold leading-none">Gracz X</span>
+                </button>
+                <button data-tool="cone" onclick="setTool('cone')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24">
+                        <polygon points="12,3 5,19 19,19" fill="#f97316" stroke="#0f172a" stroke-width="1.6"/>
+                        <line x1="8" y1="13" x2="16" y2="13" stroke="#fff" stroke-width="2"/>
+                    </svg>
+                    <span class="text-[10px] font-semibold leading-none">Pachołek</span>
+                </button>
+                <button data-tool="pole" onclick="setTool('pole')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24">
+                        <line x1="12" y1="3" x2="12" y2="19" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+                        <ellipse cx="12" cy="20" rx="5" ry="2" fill="#334155"/>
+                    </svg>
+                    <span class="text-[10px] font-semibold leading-none">Tyczka</span>
+                </button>
+                <button data-tool="goal" onclick="setTool('goal')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="7" width="18" height="11" rx="1"/><line x1="3" y1="11" x2="21" y2="11" stroke-opacity="0.5"/><line x1="9" y1="7" x2="9" y2="18" stroke-opacity="0.5"/><line x1="15" y1="7" x2="15" y2="18" stroke-opacity="0.5"/>
+                    </svg>
+                    <span class="text-[10px] font-semibold leading-none">Bramka</span>
+                </button>
+                <button data-tool="rect" onclick="setTool('rect')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 2">
+                        <rect x="4" y="6" width="16" height="12" rx="1"/>
+                    </svg>
+                    <span class="text-[10px] font-semibold leading-none">Kwadrat</span>
+                </button>
+                <button data-tool="circle" onclick="setTool('circle')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 2">
+                        <circle cx="12" cy="12" r="8"/>
+                    </svg>
+                    <span class="text-[10px] font-semibold leading-none">Kółko</span>
+                </button>
+            </div>
+
+            <div class="w-px h-10 md:w-full md:h-px bg-slate-800 shrink-0"></div>
+
+            <button data-tool="pass" onclick="setTool('pass')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="20" x2="19" y2="5"/><polyline points="11 5 19 5 19 13"/>
+                </svg>
+                <span class="text-[10px] font-semibold leading-none">Podanie</span>
+            </button>
+
+            <button data-tool="run" onclick="setTool('run')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="20" x2="18" y2="6" stroke-dasharray="3.5 3.5"/><polyline points="11 5 19 5 19 13"/>
+                </svg>
+                <span class="text-[10px] font-semibold leading-none">Bieg</span>
+            </button>
+
+            <button data-tool="curve" onclick="setTool('curve')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19 Q 6 6, 19 6" stroke-dasharray="3.5 3"/><polyline points="13 3 19 6 14 10"/>
+                </svg>
+                <span class="text-[10px] font-semibold leading-none">Łuk</span>
+            </button>
+
+            <button id="btnCurveDir" onclick="toggleCurveDirection()" title="Zmień stronę i siłę wygięcia łuku" class="tool-btn shrink-0 w-16 md:w-full py-1.5 px-1 rounded-lg bg-slate-950 border border-slate-700 flex items-center justify-center gap-1 text-[10px] font-bold text-emerald-400 hover:bg-slate-800">
+                <span id="curveDirLabel">Łuk ↷</span>
+            </button>
+
+            <button data-tool="draw" onclick="setTool('draw')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+                <span class="text-[10px] font-semibold leading-none">Pisak</span>
+            </button>
+
+            <div class="flex md:grid md:grid-cols-2 gap-1.5 px-1 shrink-0 items-center justify-center">
+                <button onclick="setStrokeColor('#0f172a')" data-color="#0f172a" class="color-dot w-6 h-6 rounded-full bg-slate-900 border-2 border-emerald-400 ring-2 ring-emerald-400/50 transition-transform"></button>
+                <button onclick="setStrokeColor('#ffffff')" data-color="#ffffff" class="color-dot w-6 h-6 rounded-full bg-white border-2 border-slate-900 transition-transform"></button>
+                <button onclick="setStrokeColor('#ef4444')" data-color="#ef4444" class="color-dot w-6 h-6 rounded-full bg-red-500 border-2 border-slate-900 transition-transform"></button>
+                <button onclick="setStrokeColor('#2563eb')" data-color="#2563eb" class="color-dot w-6 h-6 rounded-full bg-blue-600 border-2 border-slate-900 transition-transform"></button>
+            </div>
+
+            <div class="w-px h-10 md:w-full md:h-px bg-slate-800 shrink-0"></div>
+
+            <button data-tool="erase" onclick="setTool('erase')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-rose-300">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l10-10c.6-.6 1.5-.6 2.1 0l6 6c.6.6.6 1.5 0 2.1L13 20"/><path d="M6 11l7 7"/>
+                </svg>
+                <span class="text-[10px] font-semibold leading-none">Gumka</span>
+            </button>
+        </aside>
+    </main>
+
+    <!-- WIDOK 2: Indywidualne i Grupy -->
+    <section id="trainingWorkspace" class="hidden flex-1 min-h-0 overflow-hidden bg-slate-950 p-3 sm:p-4">
+        <div class="h-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0">
+            <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-col min-h-0">
+                <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 mb-3">
+                    <button id="tabPlayers" onclick="setTrainingTab('players')" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">Zawodnicy</button>
+                    <button id="tabGroups" onclick="setTrainingTab('groups')" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white">Grupy / Formacje</button>
+                </div>
+
+                <div id="addPlayerBox" class="space-y-2 mb-3">
+                    <div class="flex gap-2">
+                        <input id="newPlayerNum" type="text" maxlength="4" placeholder="Nr" class="w-16 px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white" />
+                        <input id="newPlayerName" type="text" placeholder="Imię i nazwisko (bez limitu kadry)" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-semibold text-white" />
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="newPlayerPos" type="text" placeholder="Pozycja (np. CB, CM, ST)" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200" />
+                        <button onclick="addRosterPlayer()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shrink-0">+ Dodaj</button>
+                    </div>
+                </div>
+
+                <div id="addGroupBox" class="hidden space-y-2 mb-3">
+                    <div class="flex gap-2">
+                        <input id="newGroupName" type="text" placeholder="Nazwa grupy (np. Linia obrony)" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-semibold text-white" />
+                        <button onclick="addTrainingGroup()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shrink-0">+ Grupa</button>
+                    </div>
+                </div>
+
+                <input id="rosterSearch" oninput="renderTrainingLists()" type="text" placeholder="Szukaj zawodnika lub grupy..."
+                    class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 mb-2.5" />
+
+                <div id="trainingRosterList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+            </div>
+
+            <div id="trainingDetailPane" class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-4 overflow-y-auto space-y-4 min-h-0">
+                <div class="text-sm text-slate-400 py-10 text-center">
+                    Dodaj zawodnika lub grupę po lewej stronie, aby rozpocząć dziennik pracy.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modale -->
+    <div id="textModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
+            <h3 class="text-base font-bold text-white mb-1">Tekst na boisku</h3>
+            <p class="text-xs text-slate-400 mb-3">Bez limitu znaków • Enter tworzy nową linię.</p>
+            <textarea id="textLabelInput" rows="4" placeholder="Wpisz opis strefy, zagrania lub tytułu ćwiczenia..."
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500 mb-4 resize-y"></textarea>
+            <div class="flex gap-2">
+                <button id="btnDeleteText" onclick="deleteEditingText()" class="px-3 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 font-semibold text-sm hover:bg-rose-500/25">Usuń</button>
+                <button onclick="closeTextModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-sm hover:bg-slate-700">Anuluj</button>
+                <button onclick="saveTextLabel()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm hover:bg-emerald-400">Zapisz</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xs p-5 shadow-2xl">
+            <h3 class="text-base font-bold text-white mb-1">Edycja zawodnika</h3>
+            <p class="text-xs text-slate-400 mb-3">Zmień numer/etykietę na pionku oraz opcjonalne nazwisko pod nim.</p>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Numer / etykieta</label>
+            <input id="editNumberInput" type="text" maxlength="4" placeholder="np. 10, GK"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:border-emerald-500 mb-3" />
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nazwisko (opcjonalnie)</label>
+            <input id="editNameInput" type="text" placeholder="np. Lewandowski"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500 mb-4" />
+            <div class="flex gap-2">
+                <button onclick="deleteEditingPlayer()" class="px-3 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 font-semibold text-sm hover:bg-rose-500/25">Usuń</button>
+                <button onclick="closeEditModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-sm hover:bg-slate-700">Anuluj</button>
+                <button onclick="savePlayerNumber()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm hover:bg-emerald-400">Zapisz</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="notesModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg p-5 shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="flex items-center justify-between mb-2">
+                <div>
+                    <h3 class="text-base font-bold text-white">Strona z notatkami</h3>
+                    <p class="text-xs text-slate-400">Rozszerzony opis ćwiczenia lub sytuacji (tylko dla Ciebie lub do eksportu).</p>
+                </div>
+                <button onclick="closeNotesModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white font-bold">×</button>
+            </div>
+            <input id="notesTitleInput" type="text" placeholder="Tytuł ćwiczenia / sytuacji (opcjonalnie)"
+                class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:border-violet-500 mb-3" />
+            <textarea id="notesBodyInput" rows="10" placeholder="Cel ćwiczenia, organizacja, przebieg, wskazówki coachingowe, korekty..."
+                class="w-full flex-1 min-h-[180px] px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-violet-500 mb-3 resize-y"></textarea>
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-300 mb-4 cursor-pointer select-none">
+                <input id="includeNotesOnExport" type="checkbox" class="w-4 h-4 rounded accent-violet-500" />
+                <span>Przy eksporcie PNG dołącz tę stronę z notatkami jako dodatkowy plik</span>
+            </label>
+            <div class="flex gap-2">
+                <button onclick="exportNotesPagePNG()" class="px-3.5 py-2.5 rounded-xl bg-violet-500/20 border border-violet-500/40 text-violet-300 font-bold text-xs hover:bg-violet-500/35">Pobierz stronę notatek (.PNG)</button>
+                <div class="flex-1"></div>
+                <button onclick="closeNotesModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-sm hover:bg-slate-700">Zamknij</button>
+                <button onclick="saveNotes()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm hover:bg-emerald-400">Zapisz</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="clearModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xs p-5 shadow-2xl">
+            <h3 class="text-base font-bold text-white mb-2">Wyczyścić tablicę?</h3>
+            <p class="text-xs text-slate-400 mb-5">Wszystkie pionki, piłki i narysowane linie zostaną usunięte. Możesz później użyć przycisku „Cofnij”.</p>
+            <div class="flex gap-2">
+                <button onclick="closeClearModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-sm hover:bg-slate-700">Anuluj</button>
+                <button onclick="confirmClearAll()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-500">Wyczyść</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="libraryModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg p-5 shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h3 class="text-base font-bold text-white">Biblioteka (zapis lokalny)</h3>
+                    <p class="text-xs text-slate-400">Ćwiczenia + eksport/import całego pakietu (biblioteka, kadra, grupy, dzienniki).</p>
+                </div>
+                <button onclick="closeLibraryModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white font-bold">×</button>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 mb-3 flex flex-col sm:flex-row gap-2">
+                <input id="libSaveName" type="text" placeholder="Nazwa ćwiczenia / schematu..."
+                    class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-semibold text-white focus:outline-none focus:border-indigo-500" />
+                <button onclick="saveProjectToLibrary()" class="px-4 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs shrink-0">Zapisz obecne</button>
+            </div>
+
+            <div id="libraryList" class="flex-1 min-h-[140px] overflow-y-auto space-y-2 mb-3 pr-1"></div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800">
+                <button onclick="exportLibraryJSON()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs">Eksportuj pakiet .JSON</button>
+                <label class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs cursor-pointer">
+                    Importuj .JSON
+                    <input type="file" accept=".json,application/json" class="hidden" onchange="importLibraryJSON(event)" />
+                </label>
+                <div class="flex-1"></div>
+                <button onclick="closeLibraryModal()" class="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 font-semibold text-xs hover:bg-slate-700">Zamknij</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="pointer-events-none fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs shadow-xl opacity-0 translate-y-2 transition-all duration-200 z-50">
+        Zapisano PNG
+    </div>
+
+    <script>
+        const canvas = document.getElementById('pitchCanvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvasWrapper');
+
+        let workspace = 'board';
+        let trainingTab = 'players';
+        let selectedPlayerId = null;
+        let selectedGroupId = null;
+
+        let pitchMode = 'full';
+        let appMode = 'match';
+        let pitchTheme = 'white';
+        let playerScale = 1.0;
+        let equipScale = 1.0;
+        let curveDir = 1;
+        const CURVE_PRESETS = [
+            { dir: 1, label: 'Łuk ↷' },
+            { dir: -1, label: 'Łuk ↶' },
+            { dir: 1.75, label: 'Głęb. ↷' },
+            { dir: -1.75, label: 'Głęb. ↶' }
+        ];
+        let curvePresetIndex = 0;
+        let viewZoom = 1.0;
+        let panX = 0;
+        let panY = 0;
+        let currentTool = 'select';
+        let strokeColor = '#0f172a';
+        let state = { players: [], balls: [], equip: [], texts: [], drawings: [] };
+
+        let frames = [];
+        let currentFrameIndex = 0;
+        let isAnimating = false;
+        let animFrameId = null;
+        let notesData = { title: '', body: '', includeOnExport: false };
+
+        let history = [];
+        let historyIndex = -1;
+        const MAX_HISTORY = 50;
+
+        let viewWidth = 800;
+        let viewHeight = 520;
+        let isPointerDown = false;
+        let didDragMove = false;
+        let activeDragItem = null;
+        let tempDrawing = null;
+        let editingPlayerId = null;
+        let editingTextId = null;
+        let pendingTextPos = null;
+        let lastTapInfo = { id: null, time: 0 };
+        const activePointers = new Map();
+        let lastPinchDist = null;
+        let lastPinchCenter = null;
+
+        const TOOL_HINTS = {
+            select: 'Przesuwaj pionki • 2× kliknij numer lub tekst, aby zmienić',
+            text: 'Dotknij boiska, aby dodać opis lub etykietę',
+            teamA: 'Dotknij boiska, aby dodać zawodnika Drużyny A',
+            teamB: 'Dotknij boiska, aby dodać zawodnika Drużyny B',
+            ball: 'Dotknij boiska, aby ustawić piłkę',
+            markerX: 'Dotknij boiska, aby dodać gracza treningowego (X)',
+            cone: 'Dotknij boiska, aby postawić pachołek',
+            pole: 'Dotknij boiska, aby postawić tyczkę',
+            goal: 'Dotknij boiska, aby postawić mini bramkę',
+            rect: 'Przeciągnij, aby narysować kwadrat / strefę',
+            circle: 'Przeciągnij, aby narysować okrąg / strefę',
+            pass: 'Przeciągnij, aby narysować podanie (ciągła strzałka)',
+            run: 'Przeciągnij, aby narysować bieg (przerywana strzałka)',
+            curve: 'Przeciągnij, aby narysować bieg po łuku',
+            draw: 'Rysuj odręcznie po boisku',
+            erase: 'Dotknij elementu lub linii, aby usunąć'
+        };
+
+        const TRAINING_KEY = 'tablica_taktyczna_training_v1';
+
+        function defaultTrainingStore() {
+            return { players: [], groups: [], groupHistory: [] };
+        }
+
+        function readTrainingStore() {
+            try {
+                const raw = localStorage.getItem(TRAINING_KEY);
+                if (!raw) return defaultTrainingStore();
+                const parsed = JSON.parse(raw);
+                return {
+                    players: Array.isArray(parsed.players) ? parsed.players : [],
+                    groups: Array.isArray(parsed.groups) ? parsed.groups : [],
+                    groupHistory: Array.isArray(parsed.groupHistory) ? parsed.groupHistory : []
+                };
+            } catch (e) {
+                return defaultTrainingStore();
+            }
+        }
+
+        function writeTrainingStore(store) {
+            try {
+                localStorage.setItem(TRAINING_KEY, JSON.stringify(store));
+            } catch (e) {
+                showToast('Brak miejsca w pamięci przeglądarki');
+            }
+            updateNavBadge();
+        }
+
+        function todayISO() { return new Date().toISOString().slice(0, 10); }
+
+        function daysSince(dateStr) {
+            if (!dateStr) return null;
+            const parsed = new Date(`${dateStr}T12:00:00`);
+            if (isNaN(parsed.getTime())) return null;
+            return Math.floor((Date.now() - parsed.getTime()) / (1000 * 60 * 60 * 24));
+        }
+
+        function getFreshnessMeta(lastDateStr) {
+            const d = daysSince(lastDateStr);
+            if (d === null || d > 42) return { dotClass: 'bg-rose-500', label: d === null ? 'brak wpisu' : `${d} dni temu` };
+            if (d <= 14) return { dotClass: 'bg-emerald-400', label: `${d} dni temu` };
+            return { dotClass: 'bg-amber-400', label: `${d} dni temu` };
+        }
+
+        function latestDate(logs = []) {
+            if (!logs.length) return null;
+            return logs.map(l => l.date).filter(Boolean).sort().pop() || null;
+        }
+
+        function updateNavBadge() {
+            const store = readTrainingStore();
+            const el = document.getElementById('navPlayersBadge');
+            if (el) el.textContent = `${store.players.length} / ${store.groups.length} gr.`;
+        }
+
+        function toggleNavDrawer() {
+            const drawer = document.getElementById('navDrawer');
+            const backdrop = document.getElementById('navDrawerBackdrop');
+            const isHidden = drawer.classList.contains('hidden');
+            drawer.classList.toggle('hidden', !isHidden);
+            backdrop.classList.toggle('hidden', !isHidden);
+            updateNavBadge();
+        }
+
+        function closeNavDrawer() {
+            document.getElementById('navDrawer').classList.add('hidden');
+            document.getElementById('navDrawerBackdrop').classList.add('hidden');
+        }
+
+        function switchWorkspace(target) {
+            workspace = target;
+            const isBoard = target === 'board';
+            document.getElementById('boardWorkspace').classList.toggle('hidden', !isBoard);
+            document.getElementById('trainingWorkspace').classList.toggle('hidden', isBoard);
+            document.getElementById('boardControlsGroup').classList.toggle('hidden', !isBoard);
+            document.getElementById('boardActionGroup').classList.toggle('hidden', !isBoard);
+            document.getElementById('btnExportPngHeader').classList.toggle('hidden', !isBoard);
+            document.getElementById('navActiveLabel').textContent = isBoard ? 'Tablica' : 'Indyw. / Grupy';
+
+            document.getElementById('navBtnBoard').className = isBoard
+                ? 'w-full text-left px-3.5 py-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 font-bold text-sm flex items-center justify-between'
+                : 'w-full text-left px-3.5 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-200 hover:bg-slate-800 font-bold text-sm flex items-center justify-between';
+            document.getElementById('navBtnTraining').className = !isBoard
+                ? 'w-full text-left px-3.5 py-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 font-bold text-sm flex items-center justify-between'
+                : 'w-full text-left px-3.5 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-200 hover:bg-slate-800 font-bold text-sm flex items-center justify-between';
+
+            closeNavDrawer();
+            if (isBoard) resizeCanvas();
+            else renderTrainingView();
+        }
+
+        function setTrainingTab(tab) {
+            trainingTab = tab;
+            document.getElementById('tabPlayers').className = tab === 'players'
+                ? 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white'
+                : 'flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+            document.getElementById('tabGroups').className = tab === 'groups'
+                ? 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white'
+                : 'flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+            document.getElementById('addPlayerBox').classList.toggle('hidden', tab !== 'players');
+            document.getElementById('addGroupBox').classList.toggle('hidden', tab !== 'groups');
+            renderTrainingView();
+        }
+
+        function addRosterPlayer() {
+            const nameEl = document.getElementById('newPlayerName');
+            const numEl = document.getElementById('newPlayerNum');
+            const posEl = document.getElementById('newPlayerPos');
+            const name = nameEl.value.trim();
+            if (!name) { showToast('Wpisz imię i nazwisko zawodnika'); nameEl.focus(); return; }
+            const store = readTrainingStore();
+            const player = {
+                id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                number: numEl.value.trim().toUpperCase(),
+                name,
+                position: posEl.value.trim().toUpperCase(),
+                individualLogs: []
+            };
+            store.players.push(player);
+            writeTrainingStore(store);
+            selectedPlayerId = player.id;
+            numEl.value = ''; nameEl.value = ''; posEl.value = '';
+            renderTrainingView(); showToast('Dodano zawodnika');
+        }
+
+        function addTrainingGroup() {
+            const nameEl = document.getElementById('newGroupName');
+            const name = nameEl.value.trim();
+            if (!name) { showToast('Wpisz nazwę grupy lub formacji'); nameEl.focus(); return; }
+            const store = readTrainingStore();
+            const group = {
+                id: `g_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                name,
+                memberIds: [],
+                groupLogs: []
+            };
+            store.groups.push(group);
+            writeTrainingStore(store);
+            selectedGroupId = group.id;
+            nameEl.value = '';
+            renderTrainingView(); showToast('Dodano grupę');
+        }
+
+        function renderTrainingView() { renderTrainingLists(); renderTrainingDetail(); }
+
+        function renderTrainingLists() {
+            const store = readTrainingStore();
+            const q = (document.getElementById('rosterSearch').value || '').trim().toLowerCase();
+            const list = document.getElementById('trainingRosterList');
+            list.innerHTML = '';
+
+            if (trainingTab === 'players') {
+                const filtered = store.players.filter(p => !q || `${p.number} ${p.name} ${p.position}`.toLowerCase().includes(q));
+                if (!filtered.length) { list.innerHTML = '<div class="text-xs text-slate-500 text-center py-6">Brak zawodników na liście.</div>'; return; }
+                filtered.forEach(p => {
+                    const meta = getFreshnessMeta(latestDate(p.individualLogs));
+                    const active = p.id === selectedPlayerId;
+                    const btn = document.createElement('button');
+                    btn.onclick = () => { selectedPlayerId = p.id; renderTrainingView(); };
+                    btn.className = `w-full text-left px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2 ${
+                        active ? 'bg-emerald-500/15 border-emerald-500/50 text-white' : 'bg-slate-950 border-slate-800 text-slate-200 hover:bg-slate-800/70'
+                    }`;
+                    btn.innerHTML = `
+                        <div class="min-w-0 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0 ${meta.dotClass}" title="Indywidualny: ${meta.label}"></span>
+                            <span class="text-[11px] font-extrabold text-slate-400 w-6 shrink-0">${escapeHtml(p.number || '—')}</span>
+                            <span class="text-xs font-bold truncate">${escapeHtml(p.name)}</span>
+                        </div>
+                        <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(p.position || '')}</span>
+                    `;
+                    list.appendChild(btn);
+                });
+            } else {
+                const filtered = store.groups.filter(g => !q || g.name.toLowerCase().includes(q));
+                if (!filtered.length) { list.innerHTML = '<div class="text-xs text-slate-500 text-center py-6">Brak grup ani formacji.</div>'; return; }
+                filtered.forEach(g => {
+                    const meta = getFreshnessMeta(latestDate(g.groupLogs));
+                    const active = g.id === selectedGroupId;
+                    const btn = document.createElement('button');
+                    btn.onclick = () => { selectedGroupId = g.id; renderTrainingView(); };
+                    btn.className = `w-full text-left px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2 ${
+                        active ? 'bg-emerald-500/15 border-emerald-500/50 text-white' : 'bg-slate-950 border-slate-800 text-slate-200 hover:bg-slate-800/70'
+                    }`;
+                    btn.innerHTML = `
+                        <div class="min-w-0 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0 ${meta.dotClass}" title="Grupa: ${meta.label}"></span>
+                            <span class="text-xs font-bold truncate">${escapeHtml(g.name)}</span>
+                        </div>
+                        <span class="text-[10px] text-slate-400 shrink-0">${(g.memberIds || []).length} os.</span>
+                    `;
+                    list.appendChild(btn);
+                });
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function renderTrainingDetail() {
+            const store = readTrainingStore();
+            const pane = document.getElementById('trainingDetailPane');
+
+            if (trainingTab === 'players') {
+                const player = store.players.find(p => p.id === selectedPlayerId) || store.players[0];
+                if (!player) { pane.innerHTML = '<div class="text-sm text-slate-400 py-10 text-center">Dodaj zawodnika po lewej, aby otworzyć jego kartę.</div>'; return; }
+                selectedPlayerId = player.id;
+                const indMeta = getFreshnessMeta(latestDate(player.individualLogs));
+                const groupTraces = store.groupHistory.filter(h => (h.memberIds || []).includes(player.id));
+
+                pane.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3.5 h-3.5 rounded-full ${indMeta.dotClass}"></span>
+                            <div>
+                                <h3 class="text-base font-extrabold text-white">${escapeHtml(player.number ? `#${player.number} ` : '')}${escapeHtml(player.name)}</h3>
+                                <div class="text-[11px] text-slate-400">Pozycja: ${escapeHtml(player.position || '—')} • Kropka indyw.: ${indMeta.label}</div>
+                            </div>
+                        </div>
+                        <button onclick="deleteRosterPlayer('${player.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold">Usuń zawodnika</button>
+                    </div>
+
+                    <form onsubmit="submitIndividualSession(event, '${player.id}')" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+                        <div class="text-xs font-bold text-emerald-300">Nowy trening indywidualny</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input name="date" type="date" value="${todayISO()}" required class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+                            <input name="mode" type="text" placeholder="Forma (np. boisko, siłownia, wideo)" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+                        </div>
+                        <textarea name="focus" rows="2" placeholder="Nad czym była praca..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"></textarea>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input name="result" type="text" placeholder="Jaki efekt..." class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+                            <input name="nextSteps" type="text" placeholder="Kolejne zalecenia..." class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+                        </div>
+                        <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">Zapisz trening indywidualny</button>
+                    </form>
+
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold text-slate-200">Historia indywidualna (${(player.individualLogs || []).length})</div>
+                        ${(player.individualLogs || []).length
+                            ? [...player.individualLogs].reverse().map(log => `
+                                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1">
+                                    <div class="flex justify-between font-bold text-emerald-300"><span>${escapeHtml(log.date)}</span><span>${escapeHtml(log.mode || 'Indywidualny')}</span></div>
+                                    ${log.focus ? `<div class="text-slate-200">Praca: ${escapeHtml(log.focus)}</div>` : ''}
+                                    ${log.result ? `<div class="text-slate-300">Efekt: ${escapeHtml(log.result)}</div>` : ''}
+                                    ${log.nextSteps ? `<div class="text-amber-300">Zalecenia: ${escapeHtml(log.nextSteps)}</div>` : ''}
+                                </div>
+                            `).join('')
+                            : '<div class="text-xs text-slate-500">Brak wpisów indywidualnych.</div>'}
+                    </div>
+
+                    <div class="space-y-2 pt-2 border-t border-slate-800">
+                        <div class="text-xs font-bold text-sky-300">Odnotowana praca grupowa / formacyjna (${groupTraces.length})</div>
+                        ${groupTraces.length
+                            ? [...groupTraces].reverse().map(h => `
+                                <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 text-xs space-y-1">
+                                    <div class="flex justify-between font-bold text-sky-300"><span>${escapeHtml(h.date)} • ${escapeHtml(h.groupName)}</span><span>${escapeHtml(h.mode || 'Grupa')}</span></div>
+                                    ${h.focus ? `<div class="text-slate-300">Praca: ${escapeHtml(h.focus)}</div>` : ''}
+                                    ${h.result ? `<div class="text-slate-400">Efekt: ${escapeHtml(h.result)}</div>` : ''}
+                                </div>
+                            `).join('')
+                            : '<div class="text-xs text-slate-500">Brak odnotowanych zajęć grupowych.</div>'}
+                    </div>
+                `;
+            } else {
+                const group = store.groups.find(g => g.id === selectedGroupId) || store.groups[0];
+                if (!group) { pane.innerHTML = '<div class="text-sm text-slate-400 py-10 text-center">Dodaj grupę lub formację po lewej, aby otworzyć jej dziennik.</div>'; return; }
+                selectedGroupId = group.id;
+                const grpMeta = getFreshnessMeta(latestDate(group.groupLogs));
+                const memberSet = new Set(group.memberIds || []);
+
+                pane.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3.5 h-3.5 rounded-full ${grpMeta.dotClass}"></span>
+                            <div>
+                                <h3 class="text-base font-extrabold text-white">${escapeHtml(group.name)}</h3>
+                                <div class="text-[11px] text-slate-400">Kropka grupy: ${grpMeta.label} • Zawodników: ${memberSet.size}</div>
+                            </div>
+                        </div>
+                        <button onclick="deleteTrainingGroup('${group.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold">Usuń grupę</button>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                        <div class="text-xs font-bold text-slate-200 mb-2">Skład grupy (wybór z kadry)</div>
+                        ${store.players.length
+                            ? `<div class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
+                                ${store.players.map(p => {
+                                    const checked = memberSet.has(p.id);
+                                    return `<button type="button" onclick="toggleGroupMember('${group.id}', '${p.id}')"
+                                        class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${
+                                            checked ? 'bg-sky-500/25 border-sky-400 text-sky-200' : 'bg-slate-900 border-slate-700 text-slate-400'
+                                        }">${checked ? '✓ ' : ''}${escapeHtml(p.number ? `#${p.number} ` : '')}${escapeHtml(p.name)}</button>`;
+                                }).join('')}
+                            </div>`
+                            : '<div class="text-xs text-slate-500">Najpierw dodaj zawodników w zakładce „Zawodnicy”.</div>'}
+                    </div>
+
+                    <form onsubmit="submitGroupSession(event, '${group.id}')" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+                        <div class="text-xs font-bold text-sky-300">Nowy trening grupowy / formacyjny</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input name="date" type="date" value="${todayISO()}" required class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+                            <input name="mode" type="text" placeholder="Forma (np. taktyka, stałe fragmenty, wideo)" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+                        </div>
+                        <textarea name="focus" rows="2" placeholder="Nad czym była praca..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"></textarea>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input name="result" type="text" placeholder="Jaki efekt..." class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+                            <input name="nextSteps" type="text" placeholder="Kolejne zalecenia..." class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+                        </div>
+                        <button type="submit" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs">Zapisz trening grupowy</button>
+                    </form>
+
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold text-slate-200">Historia grupy (${(group.groupLogs || []).length})</div>
+                        ${(group.groupLogs || []).length
+                            ? [...group.groupLogs].reverse().map(log => `
+                                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1">
+                                    <div class="flex justify-between font-bold text-sky-300"><span>${escapeHtml(log.date)}</span><span>${escapeHtml(log.mode || 'Grupa')}</span></div>
+                                    ${log.focus ? `<div class="text-slate-200">Praca: ${escapeHtml(log.focus)}</div>` : ''}
+                                    ${log.result ? `<div class="text-slate-300">Efekt: ${escapeHtml(log.result)}</div>` : ''}
+                                    ${log.nextSteps ? `<div class="text-amber-300">Zalecenia: ${escapeHtml(log.nextSteps)}</div>` : ''}
+                                </div>
+                            `).join('')
+                            : '<div class="text-xs text-slate-500">Brak wpisów grupowych.</div>'}
+                    </div>
+                `;
+            }
+        }
+
+        function toggleGroupMember(groupId, playerId) {
+            const store = readTrainingStore();
+            const g = store.groups.find(x => x.id === groupId);
+            if (!g) return;
+            const set = new Set(g.memberIds || []);
+            if (set.has(playerId)) set.delete(playerId); else set.add(playerId);
+            g.memberIds = Array.from(set);
+            writeTrainingStore(store); renderTrainingView();
+        }
+
+        function submitIndividualSession(e, playerId) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const store = readTrainingStore();
+            const p = store.players.find(x => x.id === playerId);
+            if (!p) return;
+            p.individualLogs = p.individualLogs || [];
+            p.individualLogs.push({
+                id: `l_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+                date: String(fd.get('date') || todayISO()),
+                mode: String(fd.get('mode') || '').trim(),
+                focus: String(fd.get('focus') || '').trim(),
+                result: String(fd.get('result') || '').trim(),
+                nextSteps: String(fd.get('nextSteps') || '').trim()
+            });
+            writeTrainingStore(store); renderTrainingView(); showToast('Zapisano trening indywidualny');
+        }
+
+        function submitGroupSession(e, groupId) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const store = readTrainingStore();
+            const g = store.groups.find(x => x.id === groupId);
+            if (!g) return;
+            const entry = {
+                id: `gl_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+                date: String(fd.get('date') || todayISO()),
+                mode: String(fd.get('mode') || '').trim(),
+                focus: String(fd.get('focus') || '').trim(),
+                result: String(fd.get('result') || '').trim(),
+                nextSteps: String(fd.get('nextSteps') || '').trim()
+            };
+            g.groupLogs = g.groupLogs || [];
+            g.groupLogs.push(entry);
+            store.groupHistory.push({ ...entry, groupId: g.id, groupName: g.name, memberIds: [...(g.memberIds || [])] });
+            writeTrainingStore(store); renderTrainingView(); showToast('Zapisano trening grupowy');
+        }
+
+        function deleteRosterPlayer(playerId) {
+            const store = readTrainingStore();
+            store.players = store.players.filter(p => p.id !== playerId);
+            store.groups.forEach(g => { g.memberIds = (g.memberIds || []).filter(id => id !== playerId); });
+            if (selectedPlayerId === playerId) selectedPlayerId = null;
+            writeTrainingStore(store); renderTrainingView(); showToast('Usunięto zawodnika');
+        }
+
+        function deleteTrainingGroup(groupId) {
+            const store = readTrainingStore();
+            store.groups = store.groups.filter(g => g.id !== groupId);
+            store.groupHistory = store.groupHistory.filter(h => h.groupId !== groupId);
+            if (selectedGroupId === groupId) selectedGroupId = null;
+            writeTrainingStore(store); renderTrainingView(); showToast('Usunięto grupę');
+        }
+
+        window.onload = function () {
+            frames = [cloneState(state)];
+            currentFrameIndex = 0;
+            renderFramesUI();
+            pushHistory();
+            resizeCanvas();
+            updateNavBadge();
+            window.addEventListener('resize', resizeCanvas);
+            setupPointerEvents();
+            setupKeyboardShortcuts();
+
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+        };
+
+        function getPitchAspect() { return pitchMode === 'full' ? (105 / 68) : (68 / 52.5); }
+
+        function resizeCanvas() {
+            const padX = window.innerWidth < 640 ? 12 : 28;
+            const padY = window.innerWidth < 640 ? 12 : 28;
+            const availW = Math.max(260, wrapper.clientWidth - padX);
+            const availH = Math.max(220, wrapper.clientHeight - padY);
+            const aspect = getPitchAspect();
+            if (availW / availH > aspect) { viewHeight = availH; viewWidth = availH * aspect; }
+            else { viewWidth = availW; viewHeight = availW / aspect; }
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(viewWidth * dpr);
+            canvas.height = Math.round(viewHeight * dpr);
+            canvas.style.width = `${Math.round(viewWidth)}px`;
+            canvas.style.height = `${Math.round(viewHeight)}px`;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            render();
+        }
+
+        function cloneState(s) { return JSON.parse(JSON.stringify(s)); }
+
+        function pushHistory() {
+            if (historyIndex < history.length - 1) history = history.slice(0, historyIndex + 1);
+            history.push(cloneState(state));
+            if (history.length > MAX_HISTORY) history.shift(); else historyIndex++;
+            updateUndoRedoButtons();
+        }
+
+        function undo() { if (historyIndex > 0) { historyIndex--; state = cloneState(history[historyIndex]); updateUndoRedoButtons(); render(); } }
+        function redo() { if (historyIndex < history.length - 1) { historyIndex++; state = cloneState(history[historyIndex]); updateUndoRedoButtons(); render(); } }
+        function updateUndoRedoButtons() { document.getElementById('btnUndo').disabled = historyIndex <= 0; document.getElementById('btnRedo').disabled = historyIndex >= history.length - 1; }
+
+        function syncHeaderUI() {
+            const fullBtn = document.getElementById('btnFullPitch'), halfBtn = document.getElementById('btnHalfPitch');
+            const activeP = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white shadow';
+            const idleP = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+            fullBtn.className = pitchMode === 'full' ? activeP : idleP;
+            halfBtn.className = pitchMode === 'half' ? activeP : idleP;
+
+            const dot = document.getElementById('pitchThemeDot'), label = document.getElementById('pitchThemeLabel');
+            if (pitchTheme === 'white') { dot.className = 'w-3 h-3 rounded-full bg-white border border-slate-400'; label.textContent = 'Białe'; }
+            else { dot.className = 'w-3 h-3 rounded-full bg-emerald-600 border border-emerald-300'; label.textContent = 'Zielone'; }
+
+            const activeCls = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all bg-emerald-600 text-white shadow';
+            const idleCls = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all text-slate-400 hover:text-white';
+            document.getElementById('modeMatch').className = appMode === 'match' ? activeCls : idleCls;
+            document.getElementById('modeDrill').className = appMode === 'drill' ? activeCls : idleCls;
+            document.getElementById('modeSetpiece').className = appMode === 'setpiece' ? activeCls : idleCls;
+            document.querySelectorAll('[data-mode-group="drill"]').forEach(el => el.classList.toggle('hidden', appMode !== 'drill'));
+        }
+
+        function setTool(tool) {
+            currentTool = tool;
+            document.querySelectorAll('aside button[data-tool]').forEach(btn => btn.classList.toggle('active', btn.dataset.tool === tool));
+            document.getElementById('toolHint').textContent = TOOL_HINTS[tool] || '';
+            canvas.style.cursor = tool === 'select' ? 'grab' : 'crosshair';
+        }
+
+        function setPitchMode(mode) { pitchMode = mode; syncHeaderUI(); resizeCanvas(); }
+
+        function setAppMode(mode) {
+            appMode = mode; syncHeaderUI();
+            if (mode === 'match') { playerScale = 1.0; resetZoom(); pitchMode = 'full'; syncHeaderUI(); resizeCanvas(); showToast('Tryb 1: Tablica meczowa'); }
+            else if (mode === 'drill') { playerScale = 0.8; resetZoom(); showToast('Tryb 2: Ćwiczenia (małe pionki + sprzęt)'); }
+            else if (mode === 'setpiece') { playerScale = 0.85; pitchMode = 'half'; syncHeaderUI(); resizeCanvas(); setZoomAt(1.8, viewWidth / 2, viewHeight * 0.25); showToast('Tryb 3: SFG (większy zoom pod tłok)'); }
+            document.getElementById('scaleLabel').textContent = `${Math.round(playerScale * 100)}%`; render();
+        }
+
+        function saveCurrentFrame() { frames[currentFrameIndex] = cloneState(state); }
+
+        function renderFramesUI() {
+            const list = document.getElementById('framesList'); list.innerHTML = '';
+            frames.forEach((_, idx) => {
+                const btn = document.createElement('button');
+                btn.textContent = idx + 1;
+                btn.onclick = () => switchFrame(idx);
+                btn.className = idx === currentFrameIndex
+                    ? 'w-7 h-7 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-xs shadow'
+                    : 'w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs border border-slate-700';
+                list.appendChild(btn);
+            });
+            document.getElementById('btnDelFrame').disabled = frames.length <= 1;
+        }
+
+        function switchFrame(idx) {
+            if (idx === currentFrameIndex || idx < 0 || idx >= frames.length) return;
+            saveCurrentFrame(); currentFrameIndex = idx; state = cloneState(frames[idx]);
+            history = [cloneState(state)]; historyIndex = 0; updateUndoRedoButtons(); renderFramesUI(); render();
+        }
+
+        function addFrame() {
+            saveCurrentFrame(); frames.push(cloneState(state)); currentFrameIndex = frames.length - 1;
+            history = [cloneState(state)]; historyIndex = 0; updateUndoRedoButtons(); renderFramesUI();
+            showToast(`Dodano klatkę ${frames.length}`);
+        }
+
+        function deleteCurrentFrame() {
+            if (frames.length <= 1) return;
+            frames.splice(currentFrameIndex, 1); currentFrameIndex = Math.max(0, currentFrameIndex - 1);
+            state = cloneState(frames[currentFrameIndex]); history = [cloneState(state)]; historyIndex = 0;
+            updateUndoRedoButtons(); renderFramesUI(); render();
+        }
+
+        function easeInOutQuad(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+        function interpolateItems(listA = [], listB = [], t) {
+            const mapB = new Map(listB.map(it => [it.id, it]));
+            return listA.map(a => { const b = mapB.get(a.id); return b ? { ...b, x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t } : { ...a }; });
+        }
+        function buildInterpolatedState(fromState, toState, t) {
+            const e = easeInOutQuad(t);
+            return {
+                players: interpolateItems(fromState.players, toState.players, e),
+                balls: interpolateItems(fromState.balls, toState.balls, e),
+                equip: interpolateItems(fromState.equip || [], toState.equip || [], e),
+                texts: t < 0.5 ? (fromState.texts || []) : (toState.texts || []),
+                drawings: t < 0.5 ? (fromState.drawings || []) : (toState.drawings || [])
+            };
+        }
+
+        function stopAnimation() {
+            isAnimating = false;
+            if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+            const btn = document.getElementById('btnPlayAnim'); if (btn) btn.textContent = '▶ Odtwórz';
+            if (frames[currentFrameIndex]) { state = cloneState(frames[currentFrameIndex]); render(); }
+        }
+
+        function playSequence(onComplete) {
+            saveCurrentFrame();
+            if (frames.length < 2) { showToast('Dodaj min. 2 klatki, aby uruchomić animację'); if (onComplete) onComplete(); return; }
+            isAnimating = true;
+            const btn = document.getElementById('btnPlayAnim'); if (btn) btn.textContent = '■ Stop';
+            let segIndex = 0, segStart = performance.now();
+            const segDuration = 1100, holdDuration = 350;
+            currentFrameIndex = 0; state = cloneState(frames[0]); renderFramesUI(); render();
+
+            function step(now) {
+                if (!isAnimating) return;
+                const elapsed = now - segStart, fromS = frames[segIndex], toS = frames[segIndex + 1];
+                if (elapsed < segDuration) { state = buildInterpolatedState(fromS, toS, Math.min(1, elapsed / segDuration)); render(); }
+                else if (elapsed < segDuration + holdDuration) { state = cloneState(toS); currentFrameIndex = segIndex + 1; renderFramesUI(); render(); }
+                else { segIndex++; segStart = now; if (segIndex >= frames.length - 1) { stopAnimation(); if (onComplete) onComplete(); return; } }
+                animFrameId = requestAnimationFrame(step);
+            }
+            animFrameId = requestAnimationFrame(step);
+        }
+
+        function togglePlayAnimation() { isAnimating ? stopAnimation() : playSequence(); }
+
+        function exportVideo() {
+            saveCurrentFrame();
+            if (frames.length < 2) { showToast('Dodaj min. 2 klatki do nagrania prezentacji'); return; }
+            if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) { showToast('Brak wsparcia nagrywania wideo'); return; }
+            currentFrameIndex = 0; state = cloneState(frames[0]); renderFramesUI(); render();
+            const stream = canvas.captureStream(30);
+            const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+            const recorder = new MediaRecorder(stream, { mimeType });
+            const chunks = [];
+            recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+            recorder.onstop = () => {
+                const blob = new Blob(chunks, { type: 'video/webm' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.download = `prezentacja_ruchu_${new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '')}.webm`;
+                link.href = url; document.body.appendChild(link); link.click(); document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast('Zapisano prezentację (.webm)');
+            };
+            showToast('Nagrywam prezentację ruchu...');
+            recorder.start();
+            playSequence(() => setTimeout(() => { if (recorder.state !== 'inactive') recorder.stop(); }, 250));
+        }
+
+        function togglePitchTheme() {
+            pitchTheme = pitchTheme === 'white' ? 'green' : 'white';
+            if (pitchTheme === 'white' && strokeColor === '#ffffff') setStrokeColor('#0f172a');
+            if (pitchTheme === 'green' && strokeColor === '#0f172a') setStrokeColor('#ffffff');
+            syncHeaderUI(); render();
+        }
+
+        function changePlayerScale(delta) { playerScale = Math.max(0.25, Math.min(1.75, Math.round((playerScale + delta) * 100) / 100)); document.getElementById('scaleLabel').textContent = `${Math.round(playerScale * 100)}%`; render(); }
+        function changeEquipScale(delta) { equipScale = Math.max(0.25, Math.min(1.75, Math.round((equipScale + delta) * 100) / 100)); document.getElementById('equipScaleLabel').textContent = `${Math.round(equipScale * 100)}%`; render(); }
+        function toggleCurveDirection() { curvePresetIndex = (curvePresetIndex + 1) % CURVE_PRESETS.length; curveDir = CURVE_PRESETS[curvePresetIndex].dir; document.getElementById('curveDirLabel').textContent = CURVE_PRESETS[curvePresetIndex].label; setTool('curve'); }
+
+        function setZoomAt(newZoom, anchorX, anchorY) {
+            const clamped = Math.max(0.6, Math.min(4.5, Math.round(newZoom * 100) / 100));
+            const cx = anchorX !== undefined ? anchorX : viewWidth / 2, cy = anchorY !== undefined ? anchorY : viewHeight / 2;
+            const worldX = (cx - panX) / viewZoom, worldY = (cy - panY) / viewZoom;
+            viewZoom = clamped; panX = cx - worldX * viewZoom; panY = cy - worldY * viewZoom;
+            if (viewZoom === 1.0) { panX = 0; panY = 0; }
+            document.getElementById('zoomLabel').textContent = `${Math.round(viewZoom * 100)}%`; render();
+        }
+
+        function changeZoom(delta) { setZoomAt(viewZoom + delta); }
+        function resetZoom() { viewZoom = 1.0; panX = 0; panY = 0; document.getElementById('zoomLabel').textContent = '100%'; render(); }
+
+        function setStrokeColor(color) {
+            strokeColor = color;
+            document.querySelectorAll('.color-dot').forEach(dot => {
+                const isSelected = dot.dataset.color === color;
+                dot.classList.toggle('border-emerald-400', isSelected); dot.classList.toggle('ring-2', isSelected);
+                dot.classList.toggle('ring-emerald-400/50', isSelected); dot.classList.toggle('scale-110', isSelected);
+                dot.classList.toggle('border-slate-900', !isSelected);
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg; toast.classList.remove('opacity-0', 'translate-y-2'); toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-2'); toast.classList.remove('opacity-100', 'translate-y-0'); }, 1800);
+        }
+
+        function drawPitch(targetCtx, w, h) {
+            const pad = Math.min(w, h) * 0.045, px = pad, py = pad, pw = w - pad * 2, ph = h - pad * 2;
+            if (pitchTheme === 'white') { targetCtx.fillStyle = '#ffffff'; targetCtx.fillRect(0, 0, w, h); targetCtx.strokeStyle = '#1e293b'; targetCtx.fillStyle = '#1e293b'; }
+            else {
+                targetCtx.fillStyle = '#14532d'; targetCtx.fillRect(0, 0, w, h);
+                const stripes = pitchMode === 'full' ? 12 : 8, stripeW = pw / stripes;
+                for (let i = 0; i < stripes; i++) { targetCtx.fillStyle = i % 2 === 0 ? '#166534' : '#15803d'; targetCtx.fillRect(px + i * stripeW, py, stripeW + 0.5, ph); }
+                targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.92)'; targetCtx.fillStyle = '#ffffff';
+            }
+            targetCtx.lineWidth = Math.max(1.8, Math.min(w, h) * 0.0045); targetCtx.lineCap = 'round'; targetCtx.lineJoin = 'round';
+            targetCtx.strokeRect(px, py, pw, ph);
+            if (pitchMode === 'full') {
+                targetCtx.beginPath(); targetCtx.moveTo(px + pw / 2, py); targetCtx.lineTo(px + pw / 2, py + ph); targetCtx.stroke();
+                const rMid = ph * 0.135;
+                targetCtx.beginPath(); targetCtx.arc(px + pw / 2, py + ph / 2, rMid, 0, Math.PI * 2); targetCtx.stroke();
+                targetCtx.beginPath(); targetCtx.arc(px + pw / 2, py + ph / 2, targetCtx.lineWidth * 1.4, 0, Math.PI * 2); targetCtx.fill();
+                const boxW = pw * 0.157, boxH = ph * 0.592, smallW = pw * 0.052, smallH = ph * 0.269, penDist = pw * 0.105;
+                targetCtx.strokeRect(px, py + (ph - boxH) / 2, boxW, boxH); targetCtx.strokeRect(px, py + (ph - smallH) / 2, smallW, smallH);
+                targetCtx.beginPath(); targetCtx.arc(px + penDist, py + ph / 2, targetCtx.lineWidth * 1.2, 0, Math.PI * 2); targetCtx.fill();
+                targetCtx.beginPath(); targetCtx.arc(px + penDist, py + ph / 2, rMid, -0.64, 0.64); targetCtx.stroke();
+                targetCtx.strokeRect(px + pw - boxW, py + (ph - boxH) / 2, boxW, boxH); targetCtx.strokeRect(px + pw - smallW, py + (ph - smallH) / 2, smallW, smallH);
+                targetCtx.beginPath(); targetCtx.arc(px + pw - penDist, py + ph / 2, targetCtx.lineWidth * 1.2, 0, Math.PI * 2); targetCtx.fill();
+                targetCtx.beginPath(); targetCtx.arc(px + pw - penDist, py + ph / 2, rMid, Math.PI - 0.64, Math.PI + 0.64); targetCtx.stroke();
+                const goalH = ph * 0.108, goalD = pad * 0.55;
+                targetCtx.strokeStyle = pitchTheme === 'white' ? '#64748b' : 'rgba(255,255,255,0.65)';
+                targetCtx.strokeRect(px - goalD, py + (ph - goalH) / 2, goalD, goalH); targetCtx.strokeRect(px + pw, py + (ph - goalH) / 2, goalD, goalH);
+            } else {
+                const rMid = pw * 0.135;
+                targetCtx.beginPath(); targetCtx.arc(px + pw / 2, py + ph, rMid, Math.PI, Math.PI * 2); targetCtx.stroke();
+                targetCtx.beginPath(); targetCtx.arc(px + pw / 2, py + ph, targetCtx.lineWidth * 1.4, 0, Math.PI * 2); targetCtx.fill();
+                const boxW = pw * 0.592, boxH = ph * 0.314, smallW = pw * 0.269, smallH = ph * 0.105, penDist = ph * 0.21;
+                targetCtx.strokeRect(px + (pw - boxW) / 2, py, boxW, boxH); targetCtx.strokeRect(px + (pw - smallW) / 2, py, smallW, smallH);
+                targetCtx.beginPath(); targetCtx.arc(px + pw / 2, py + penDist, targetCtx.lineWidth * 1.2, 0, Math.PI * 2); targetCtx.fill();
+                targetCtx.beginPath(); targetCtx.arc(px + pw / 2, py + penDist, rMid, 0.65, Math.PI - 0.65); targetCtx.stroke();
+                const goalW = pw * 0.12, goalD = pad * 0.55;
+                targetCtx.strokeStyle = pitchTheme === 'white' ? '#64748b' : 'rgba(255,255,255,0.65)';
+                targetCtx.strokeRect(px + (pw - goalW) / 2, py - goalD, goalW, goalD);
+            }
+            const cr = Math.min(pw, ph) * 0.025;
+            targetCtx.strokeStyle = pitchTheme === 'white' ? '#1e293b' : 'rgba(255,255,255,0.85)';
+            [[px, py, 0, Math.PI / 2], [px + pw, py, Math.PI / 2, Math.PI], [px + pw, py + ph, Math.PI, Math.PI * 1.5], [px, py + ph, Math.PI * 1.5, Math.PI * 2]]
+                .forEach(([cx, cy, a1, a2]) => { targetCtx.beginPath(); targetCtx.arc(cx, cy, cr, a1, a2); targetCtx.stroke(); });
+        }
+
+        function getPlayerRadius(w, h) { return Math.max(14, Math.min(24, Math.min(w, h) * 0.042)) * playerScale; }
+        function getBallRadius(w, h) { return Math.max(9, Math.min(14, Math.min(w, h) * 0.024)) * playerScale; }
+
+        function getCurveControlPoint(x1, y1, x2, y2, dir = 1) {
+            const dx = x2 - x1, dy = y2 - y1, dist = Math.hypot(dx, dy);
+            if (dist < 1) return { cx: x1, cy: y1 };
+            const bend = dist * 0.28 * dir;
+            return { cx: (x1 + x2) / 2 + (-dy / dist) * bend, cy: (y1 + y2) / 2 + (dx / dist) * bend };
+        }
+
+        function drawArrow(targetCtx, x1, y1, x2, y2, color, dashed, lw) {
+            const dist = Math.hypot(x2 - x1, y2 - y1); if (dist < 4) return;
+            const angle = Math.atan2(y2 - y1, x2 - x1), headLen = Math.max(10, lw * 3.8);
+            targetCtx.save(); targetCtx.strokeStyle = color; targetCtx.fillStyle = color; targetCtx.lineWidth = lw; targetCtx.lineCap = 'round';
+            if (dashed) targetCtx.setLineDash([lw * 3, lw * 2.5]);
+            targetCtx.beginPath(); targetCtx.moveTo(x1, y1); targetCtx.lineTo(x2 - Math.cos(angle) * (headLen * 0.6), y2 - Math.sin(angle) * (headLen * 0.6)); targetCtx.stroke();
+            targetCtx.setLineDash([]); targetCtx.beginPath(); targetCtx.moveTo(x2, y2);
+            targetCtx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6.5), y2 - headLen * Math.sin(angle - Math.PI / 6.5));
+            targetCtx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6.5), y2 - headLen * Math.sin(angle + Math.PI / 6.5));
+            targetCtx.closePath(); targetCtx.fill(); targetCtx.restore();
+        }
+
+        function drawFreehand(targetCtx, points, color, w, h, lw) {
+            if (points.length < 2) return;
+            targetCtx.save(); targetCtx.strokeStyle = color; targetCtx.lineWidth = lw; targetCtx.lineCap = 'round'; targetCtx.lineJoin = 'round';
+            targetCtx.beginPath(); targetCtx.moveTo(points[0].x * w, points[0].y * h);
+            for (let i = 1; i < points.length; i++) targetCtx.lineTo(points[i].x * w, points[i].y * h);
+            targetCtx.stroke(); targetCtx.restore();
+        }
+
+        function drawCurvedArrow(targetCtx, x1, y1, x2, y2, color, lw, dir = 1) {
+            if (Math.hypot(x2 - x1, y2 - y1) < 6) return;
+            const { cx, cy } = getCurveControlPoint(x1, y1, x2, y2, dir);
+            const angle = Math.atan2(y2 - cy, x2 - cx), headLen = Math.max(10, lw * 3.8);
+            targetCtx.save(); targetCtx.strokeStyle = color; targetCtx.fillStyle = color; targetCtx.lineWidth = lw; targetCtx.lineCap = 'round';
+            targetCtx.setLineDash([lw * 3, lw * 2.5]);
+            targetCtx.beginPath(); targetCtx.moveTo(x1, y1); targetCtx.quadraticCurveTo(cx, cy, x2, y2); targetCtx.stroke();
+            targetCtx.setLineDash([]); targetCtx.beginPath(); targetCtx.moveTo(x2, y2);
+            targetCtx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6.5), y2 - headLen * Math.sin(angle - Math.PI / 6.5));
+            targetCtx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6.5), y2 - headLen * Math.sin(angle + Math.PI / 6.5));
+            targetCtx.closePath(); targetCtx.fill(); targetCtx.restore();
+        }
+
+        function drawRectZone(targetCtx, x1, y1, x2, y2, color, lw) {
+            targetCtx.save(); targetCtx.strokeStyle = color; targetCtx.fillStyle = color + '1a'; targetCtx.lineWidth = Math.max(1.8, lw * 0.85); targetCtx.setLineDash([6, 4]);
+            const rx = Math.min(x1, x2), ry = Math.min(y1, y2), rw = Math.abs(x2 - x1), rh = Math.abs(y2 - y1);
+            targetCtx.fillRect(rx, ry, rw, rh); targetCtx.strokeRect(rx, ry, rw, rh); targetCtx.restore();
+        }
+
+        function drawCircleZone(targetCtx, x1, y1, x2, y2, color, lw) {
+            const r = Math.hypot(x2 - x1, y2 - y1); if (r < 3) return;
+            targetCtx.save(); targetCtx.strokeStyle = color; targetCtx.fillStyle = color + '1a'; targetCtx.lineWidth = Math.max(1.8, lw * 0.85); targetCtx.setLineDash([6, 4]);
+            targetCtx.beginPath(); targetCtx.arc(x1, y1, r, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke(); targetCtx.restore();
+        }
+
+        function drawEquip(targetCtx, item, w, h) {
+            const x = item.x * w, y = item.y * h, s = Math.max(10, Math.min(18, Math.min(w, h) * 0.032)) * equipScale;
+            targetCtx.save();
+            if (item.kind === 'markerX') {
+                const r = s * 0.68;
+                targetCtx.strokeStyle = '#0f172a'; targetCtx.lineWidth = Math.max(4, s * 0.42); targetCtx.lineCap = 'round';
+                targetCtx.beginPath(); targetCtx.moveTo(x - r, y - r); targetCtx.lineTo(x + r, y + r); targetCtx.moveTo(x + r, y - r); targetCtx.lineTo(x - r, y + r); targetCtx.stroke();
+                targetCtx.strokeStyle = '#0284c7'; targetCtx.lineWidth = Math.max(2.4, s * 0.24);
+                targetCtx.beginPath(); targetCtx.moveTo(x - r, y - r); targetCtx.lineTo(x + r, y + r); targetCtx.moveTo(x + r, y - r); targetCtx.lineTo(x - r, y + r); targetCtx.stroke();
+            } else if (item.kind === 'cone') {
+                targetCtx.fillStyle = '#f97316'; targetCtx.strokeStyle = '#0f172a'; targetCtx.lineWidth = 1.6;
+                targetCtx.beginPath(); targetCtx.moveTo(x, y - s * 0.9); targetCtx.lineTo(x - s * 0.72, y + s * 0.65); targetCtx.lineTo(x + s * 0.72, y + s * 0.65); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+                targetCtx.strokeStyle = '#ffffff'; targetCtx.lineWidth = 2; targetCtx.beginPath(); targetCtx.moveTo(x - s * 0.34, y + s * 0.05); targetCtx.lineTo(x + s * 0.34, y + s * 0.05); targetCtx.stroke();
+            } else if (item.kind === 'pole') {
+                targetCtx.fillStyle = '#334155'; targetCtx.beginPath(); targetCtx.ellipse(x, y + s * 0.7, s * 0.45, s * 0.18, 0, 0, Math.PI * 2); targetCtx.fill();
+                targetCtx.strokeStyle = '#0f172a'; targetCtx.lineWidth = 5; targetCtx.lineCap = 'round'; targetCtx.beginPath(); targetCtx.moveTo(x, y + s * 0.65); targetCtx.lineTo(x, y - s * 1.1); targetCtx.stroke();
+                targetCtx.strokeStyle = '#facc15'; targetCtx.lineWidth = 3; targetCtx.beginPath(); targetCtx.moveTo(x, y + s * 0.65); targetCtx.lineTo(x, y - s * 1.1); targetCtx.stroke();
+            } else if (item.kind === 'goal') {
+                const gw = s * 2.8, gh = s * 1.1;
+                targetCtx.fillStyle = 'rgba(255,255,255,0.22)'; targetCtx.strokeStyle = '#0f172a'; targetCtx.lineWidth = 2;
+                targetCtx.fillRect(x - gw / 2, y - gh / 2, gw, gh); targetCtx.strokeRect(x - gw / 2, y - gh / 2, gw, gh);
+            }
+            targetCtx.restore();
+        }
+
+        function drawTextItem(targetCtx, t, w, h) {
+            const x = t.x * w, y = t.y * h, fontSize = Math.max(12, Math.round(Math.min(w, h) * 0.028 * playerScale));
+            const lines = String(t.text || '').split('\n'), lineHeight = fontSize * 1.28;
+            targetCtx.save(); targetCtx.font = `700 ${fontSize}px Inter, sans-serif`;
+            const bw = Math.max(...lines.map(l => targetCtx.measureText(l).width), 20) + 20, bh = lines.length * lineHeight + 12;
+            targetCtx.fillStyle = pitchTheme === 'white' ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.85)';
+            targetCtx.strokeStyle = t.color; targetCtx.lineWidth = 1.4;
+            targetCtx.beginPath(); targetCtx.roundRect(x - bw / 2, y - bh / 2, bw, bh, 6); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.fillStyle = t.color; targetCtx.textAlign = 'center'; targetCtx.textBaseline = 'middle';
+            const startY = y - ((lines.length - 1) * lineHeight) / 2;
+            lines.forEach((line, idx) => targetCtx.fillText(line, x, startY + idx * lineHeight + 0.5)); targetCtx.restore();
+        }
+
+        function drawPlayer(targetCtx, p, w, h) {
+            const x = p.x * w, y = p.y * h, r = getPlayerRadius(w, h);
+            targetCtx.save(); targetCtx.shadowColor = 'rgba(0, 0, 0, 0.45)'; targetCtx.shadowBlur = 6; targetCtx.shadowOffsetY = 2;
+            targetCtx.beginPath(); targetCtx.arc(x, y, r, 0, Math.PI * 2);
+            if (p.team === 'A') { targetCtx.fillStyle = '#facc15'; targetCtx.fill(); targetCtx.shadowColor = 'transparent'; targetCtx.lineWidth = Math.max(2, r * 0.14); targetCtx.strokeStyle = '#172554'; targetCtx.stroke(); targetCtx.fillStyle = '#172554'; }
+            else { targetCtx.fillStyle = '#dc2626'; targetCtx.fill(); targetCtx.shadowColor = 'transparent'; targetCtx.lineWidth = Math.max(2, r * 0.14); targetCtx.strokeStyle = '#ffffff'; targetCtx.stroke(); targetCtx.fillStyle = '#ffffff'; }
+            targetCtx.font = `800 ${Math.round(r * 0.92)}px Inter, sans-serif`; targetCtx.textAlign = 'center'; targetCtx.textBaseline = 'middle'; targetCtx.fillText(p.label, x, y + 0.5);
+            if (p.name && p.name.trim()) {
+                const nameSize = Math.max(9, Math.round(r * 0.58));
+                targetCtx.font = `700 ${nameSize}px Inter, sans-serif`;
+                const textW = targetCtx.measureText(p.name.trim()).width, boxH = nameSize + 5, boxY = y + r + 3;
+                targetCtx.fillStyle = pitchTheme === 'white' ? 'rgba(255, 255, 255, 0.9)' : 'rgba(15, 23, 42, 0.85)';
+                targetCtx.beginPath(); targetCtx.roundRect(x - textW / 2 - 5, boxY, textW + 10, boxH, 4); targetCtx.fill();
+                targetCtx.fillStyle = pitchTheme === 'white' ? '#0f172a' : '#f8fafc'; targetCtx.fillText(p.name.trim(), x, boxY + boxH / 2 + 0.5);
+            }
+            targetCtx.restore();
+        }
+
+        function drawBall(targetCtx, b, w, h) {
+            const x = b.x * w, y = b.y * h, r = getBallRadius(w, h);
+            targetCtx.save(); targetCtx.shadowColor = 'rgba(0, 0, 0, 0.5)'; targetCtx.shadowBlur = 5; targetCtx.shadowOffsetY = 2;
+            targetCtx.beginPath(); targetCtx.arc(x, y, r, 0, Math.PI * 2); targetCtx.fillStyle = '#ffffff'; targetCtx.fill();
+            targetCtx.shadowColor = 'transparent'; targetCtx.lineWidth = 1.6; targetCtx.strokeStyle = '#0f172a'; targetCtx.stroke();
+            targetCtx.fillStyle = '#0f172a'; targetCtx.beginPath();
+            for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5; if (i === 0) targetCtx.moveTo(x + Math.cos(a) * r * 0.45, y + Math.sin(a) * r * 0.45); else targetCtx.lineTo(x + Math.cos(a) * r * 0.45, y + Math.sin(a) * r * 0.45); }
+            targetCtx.closePath(); targetCtx.fill(); targetCtx.restore();
+        }
+
+        function renderToContext(targetCtx, w, h) {
+            drawPitch(targetCtx, w, h);
+            const lw = Math.max(2.5, Math.min(w, h) * 0.006);
+            state.drawings.forEach(d => {
+                if (d.type === 'pass') drawArrow(targetCtx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, false, lw);
+                else if (d.type === 'run') drawArrow(targetCtx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, true, lw);
+                else if (d.type === 'curve') drawCurvedArrow(targetCtx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, lw, d.dir || 1);
+                else if (d.type === 'rect') drawRectZone(targetCtx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, lw);
+                else if (d.type === 'circle') drawCircleZone(targetCtx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, lw);
+                else if (d.type === 'draw') drawFreehand(targetCtx, d.points, d.color, w, h, lw);
+            });
+            if (tempDrawing) {
+                if (tempDrawing.type === 'pass') drawArrow(targetCtx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, false, lw);
+                else if (tempDrawing.type === 'run') drawArrow(targetCtx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, true, lw);
+                else if (tempDrawing.type === 'curve') drawCurvedArrow(targetCtx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, lw, tempDrawing.dir || 1);
+                else if (tempDrawing.type === 'rect') drawRectZone(targetCtx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, lw);
+                else if (tempDrawing.type === 'circle') drawCircleZone(targetCtx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, lw);
+                else if (tempDrawing.type === 'draw') drawFreehand(targetCtx, tempDrawing.points, tempDrawing.color, w, h, lw);
+            }
+            (state.equip || []).forEach(item => drawEquip(targetCtx, item, w, h));
+            state.players.forEach(p => drawPlayer(targetCtx, p, w, h));
+            state.balls.forEach(b => drawBall(targetCtx, b, w, h));
+            (state.texts || []).forEach(t => drawTextItem(targetCtx, t, w, h));
+        }
+
+        function render() { ctx.save(); ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, viewWidth, viewHeight); ctx.translate(panX, panY); ctx.scale(viewZoom, viewZoom); renderToContext(ctx, viewWidth, viewHeight); ctx.restore(); }
+
+        function getPointerNormPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const px = (e.clientX - rect.left - panX) / viewZoom, py = (e.clientY - rect.top - panY) / viewZoom;
+            return { x: Math.max(0.01, Math.min(0.99, px / viewWidth)), y: Math.max(0.01, Math.min(0.99, py / viewHeight)), px, py };
+        }
+
+        function findHitBall(px, py) { const r = getBallRadius(viewWidth, viewHeight) + 8; return [...state.balls].reverse().find(b => Math.hypot(b.x * viewWidth - px, b.y * viewHeight - py) <= r) || null; }
+        function findHitPlayer(px, py) { const r = getPlayerRadius(viewWidth, viewHeight) + 5; return [...state.players].reverse().find(p => Math.hypot(p.x * viewWidth - px, p.y * viewHeight - py) <= r) || null; }
+        function findHitEquip(px, py) { const r = Math.max(12, 20 * equipScale); return [...(state.equip || [])].reverse().find(it => Math.hypot(it.x * viewWidth - px, it.y * viewHeight - py) <= r) || null; }
+        function findHitText(px, py) { return [...(state.texts || [])].reverse().find(t => Math.hypot(t.x * viewWidth - px, t.y * viewHeight - py) <= 44) || null; }
+
+        function distPointToSegment(px, py, x1, y1, x2, y2) {
+            const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
+            if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+            const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+            return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+        }
+
+        function distPointToCurve(px, py, x1, y1, cx, cy, x2, y2, steps = 20) {
+            let minDist = Infinity, prevX = x1, prevY = y1;
+            for (let i = 1; i <= steps; i++) {
+                const t = i / steps, inv = 1 - t;
+                const qx = inv * inv * x1 + 2 * inv * t * cx + t * t * x2, qy = inv * inv * y1 + 2 * inv * t * cy + t * t * y2;
+                minDist = Math.min(minDist, distPointToSegment(px, py, prevX, prevY, qx, qy)); prevX = qx; prevY = qy;
+            }
+            return minDist;
+        }
+
+        function findHitDrawing(px, py) {
+            const tol = 14;
+            for (let i = state.drawings.length - 1; i >= 0; i--) {
+                const d = state.drawings[i], x1 = d.x1 * viewWidth, y1 = d.y1 * viewHeight, x2 = d.x2 * viewWidth, y2 = d.y2 * viewHeight;
+                if (d.type === 'pass' || d.type === 'run') { if (distPointToSegment(px, py, x1, y1, x2, y2) <= tol) return i; }
+                else if (d.type === 'curve') { const { cx, cy } = getCurveControlPoint(x1, y1, x2, y2, d.dir || 1); if (distPointToCurve(px, py, x1, y1, cx, cy, x2, y2) <= tol) return i; }
+                else if (d.type === 'rect') {
+                    const left = Math.min(x1, x2), right = Math.max(x1, x2), top = Math.min(y1, y2), bottom = Math.max(y1, y2);
+                    const nearEdge = (px >= left - tol && px <= right + tol && (Math.abs(py - top) <= tol || Math.abs(py - bottom) <= tol)) || (py >= top - tol && py <= bottom + tol && (Math.abs(px - left) <= tol || Math.abs(px - right) <= tol));
+                    if (nearEdge || (px >= left && px <= right && py >= top && py <= bottom)) return i;
+                } else if (d.type === 'circle') { const r = Math.hypot(x2 - x1, y2 - y1), distFromCenter = Math.hypot(px - x1, py - y1); if (Math.abs(distFromCenter - r) <= tol || distFromCenter <= r) return i; }
+                else if (d.type === 'draw') { for (let j = 1; j < d.points.length; j++) { if (distPointToSegment(px, py, d.points[j - 1].x * viewWidth, d.points[j - 1].y * viewHeight, d.points[j].x * viewWidth, d.points[j].y * viewHeight) <= tol) return i; } }
+            }
+            return -1;
+        }
+
+        function getNextPlayerNumber(team) {
+            const nums = state.players.filter(p => p.team === team).map(p => parseInt(p.label, 10)).filter(n => !isNaN(n));
+            for (let i = 1; i <= 11; i++) if (!nums.includes(i)) return String(i);
+            return String(nums.length ? Math.max(...nums) + 1 : 1);
+        }
+
+        function setupPointerEvents() {
+            canvas.addEventListener('wheel', (e) => { e.preventDefault(); const rect = canvas.getBoundingClientRect(); setZoomAt(viewZoom + (e.deltaY < 0 ? 0.15 : -0.15), e.clientX - rect.left, e.clientY - rect.top); }, { passive: false });
+            canvas.addEventListener('pointerdown', (e) => {
+                e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+                activePointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+                if (activePointers.size === 2) {
+                    isPointerDown = false; activeDragItem = null; tempDrawing = null;
+                    const pts = Array.from(activePointers.values());
+                    lastPinchDist = Math.hypot(pts[1].clientX - pts[0].clientX, pts[1].clientY - pts[0].clientY);
+                    lastPinchCenter = { x: (pts[0].clientX + pts[1].clientX) / 2, y: (pts[0].clientY + pts[1].clientY) / 2 };
+                    render(); return;
+                }
+                isPointerDown = true; didDragMove = false;
+                const pos = getPointerNormPos(e);
+                if (currentTool === 'select') {
+                    const hitText = findHitText(pos.px, pos.py);
+                    if (hitText) { activeDragItem = { kind: 'text', item: hitText, ox: hitText.x - pos.x, oy: hitText.y - pos.y }; const now = Date.now(); if (lastTapInfo.id === hitText.id && (now - lastTapInfo.time) < 350) { activeDragItem = null; isPointerDown = false; lastTapInfo = { id: null, time: 0 }; openTextModal(hitText); } else lastTapInfo = { id: hitText.id, time: now }; return; }
+                    const hitBall = findHitBall(pos.px, pos.py); if (hitBall) { activeDragItem = { kind: 'ball', item: hitBall, ox: hitBall.x - pos.x, oy: hitBall.y - pos.y }; return; }
+                    const hitPlayer = findHitPlayer(pos.px, pos.py);
+                    if (hitPlayer) { activeDragItem = { kind: 'player', item: hitPlayer, ox: hitPlayer.x - pos.x, oy: hitPlayer.y - pos.y }; const now = Date.now(); if (lastTapInfo.id === hitPlayer.id && (now - lastTapInfo.time) < 350) { activeDragItem = null; isPointerDown = false; lastTapInfo = { id: null, time: 0 }; openEditModal(hitPlayer); } else lastTapInfo = { id: hitPlayer.id, time: now }; return; }
+                    const hitEquip = findHitEquip(pos.px, pos.py); if (hitEquip) activeDragItem = { kind: 'equip', item: hitEquip, ox: hitEquip.x - pos.x, oy: hitEquip.y - pos.y };
+                } else if (currentTool === 'text') { pendingTextPos = { x: pos.x, y: pos.y }; isPointerDown = false; openTextModal(null); }
+                else if (currentTool === 'teamA' || currentTool === 'teamB') { const team = currentTool === 'teamA' ? 'A' : 'B'; state.players.push({ id: Date.now() + Math.random(), team, label: getNextPlayerNumber(team), x: pos.x, y: pos.y }); pushHistory(); render(); }
+                else if (['cone', 'pole', 'goal', 'markerX'].includes(currentTool)) { state.equip = state.equip || []; state.equip.push({ id: Date.now() + Math.random(), kind: currentTool, x: pos.x, y: pos.y }); pushHistory(); render(); }
+                else if (currentTool === 'ball') { if (state.balls.length > 0) { state.balls[0].x = pos.x; state.balls[0].y = pos.y; } else state.balls.push({ id: Date.now(), x: pos.x, y: pos.y }); pushHistory(); render(); }
+                else if (['pass', 'run', 'curve', 'rect', 'circle'].includes(currentTool)) { tempDrawing = { id: Date.now() + Math.random(), type: currentTool, color: strokeColor, dir: currentTool === 'curve' ? curveDir : 1, x1: pos.x, y1: pos.y, x2: pos.x, y2: pos.y }; }
+                else if (currentTool === 'draw') { tempDrawing = { id: Date.now() + Math.random(), type: 'draw', color: strokeColor, points: [{ x: pos.x, y: pos.y }] }; }
+                else if (currentTool === 'erase') eraseAt(pos.px, pos.py);
+            });
+            canvas.addEventListener('pointermove', (e) => {
+                if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+                if (activePointers.size === 2) {
+                    e.preventDefault(); const pts = Array.from(activePointers.values());
+                    const dist = Math.hypot(pts[1].clientX - pts[0].clientX, pts[1].clientY - pts[0].clientY);
+                    const center = { x: (pts[0].clientX + pts[1].clientX) / 2, y: (pts[0].clientY + pts[1].clientY) / 2 };
+                    if (lastPinchDist && lastPinchCenter) { const rect = canvas.getBoundingClientRect(); panX += center.x - lastPinchCenter.x; panY += center.y - lastPinchCenter.y; setZoomAt(viewZoom * (dist / lastPinchDist), center.x - rect.left, center.y - rect.top); }
+                    lastPinchDist = dist; lastPinchCenter = center; return;
+                }
+                if (!isPointerDown) return; e.preventDefault(); const pos = getPointerNormPos(e);
+                if (currentTool === 'select' && activeDragItem) { activeDragItem.item.x = Math.max(0.02, Math.min(0.98, pos.x + activeDragItem.ox)); activeDragItem.item.y = Math.max(0.02, Math.min(0.98, pos.y + activeDragItem.oy)); didDragMove = true; render(); }
+                else if (['pass', 'run', 'curve', 'rect', 'circle'].includes(currentTool) && tempDrawing) { tempDrawing.x2 = pos.x; tempDrawing.y2 = pos.y; render(); }
+                else if (currentTool === 'draw' && tempDrawing) { const last = tempDrawing.points[tempDrawing.points.length - 1]; if (Math.hypot(pos.x - last.x, pos.y - last.y) > 0.004) { tempDrawing.points.push({ x: pos.x, y: pos.y }); render(); } }
+                else if (currentTool === 'erase') eraseAt(pos.px, pos.py);
+            });
+            const endPointer = (e) => {
+                if (e && activePointers.has(e.pointerId)) activePointers.delete(e.pointerId);
+                if (activePointers.size < 2) { lastPinchDist = null; lastPinchCenter = null; }
+                if (!isPointerDown) return; isPointerDown = false;
+                if (activeDragItem && didDragMove) pushHistory(); activeDragItem = null;
+                if (tempDrawing) {
+                    if (['pass', 'run', 'curve', 'rect', 'circle'].includes(tempDrawing.type)) { if (Math.hypot((tempDrawing.x2 - tempDrawing.x1) * viewWidth, (tempDrawing.y2 - tempDrawing.y1) * viewHeight) > 8) { state.drawings.push(tempDrawing); pushHistory(); } }
+                    else if (tempDrawing.type === 'draw' && tempDrawing.points.length > 1) { state.drawings.push(tempDrawing); pushHistory(); }
+                    tempDrawing = null; render();
+                }
+            };
+            canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
+        }
+
+        function eraseAt(px, py) {
+            const hitText = findHitText(px, py); if (hitText) { state.texts = state.texts.filter(t => t.id !== hitText.id); pushHistory(); render(); return; }
+            const hitBall = findHitBall(px, py); if (hitBall) { state.balls = state.balls.filter(b => b.id !== hitBall.id); pushHistory(); render(); return; }
+            const hitPlayer = findHitPlayer(px, py); if (hitPlayer) { state.players = state.players.filter(p => p.id !== hitPlayer.id); pushHistory(); render(); return; }
+            const hitEquip = findHitEquip(px, py); if (hitEquip) { state.equip = state.equip.filter(it => it.id !== hitEquip.id); pushHistory(); render(); return; }
+            const drawIdx = findHitDrawing(px, py); if (drawIdx !== -1) { state.drawings.splice(drawIdx, 1); pushHistory(); render(); }
+        }
+
+        function openTextModal(item) { editingTextId = item ? item.id : null; const input = document.getElementById('textLabelInput'); input.value = item ? item.text : ''; document.getElementById('btnDeleteText').classList.toggle('hidden', !item); document.getElementById('textModal').classList.remove('hidden'); setTimeout(() => { input.focus(); input.select(); }, 50); }
+        function closeTextModal() { editingTextId = null; pendingTextPos = null; document.getElementById('textModal').classList.add('hidden'); }
+        function saveTextLabel() {
+            const val = document.getElementById('textLabelInput').value.trim();
+            if (val) { state.texts = state.texts || []; if (editingTextId !== null) { const t = state.texts.find(x => x.id === editingTextId); if (t) t.text = val; } else if (pendingTextPos) state.texts.push({ id: Date.now() + Math.random(), text: val, color: strokeColor, x: pendingTextPos.x, y: pendingTextPos.y }); pushHistory(); render(); }
+            closeTextModal();
+        }
+        function deleteEditingText() { if (editingTextId !== null) { state.texts = (state.texts || []).filter(t => t.id !== editingTextId); pushHistory(); render(); } closeTextModal(); }
+
+        function openNotesModal() { document.getElementById('notesTitleInput').value = notesData.title || ''; document.getElementById('notesBodyInput').value = notesData.body || ''; document.getElementById('includeNotesOnExport').checked = !!notesData.includeOnExport; document.getElementById('notesModal').classList.remove('hidden'); }
+        function closeNotesModal() { document.getElementById('notesModal').classList.add('hidden'); }
+        function saveNotes() { notesData.title = document.getElementById('notesTitleInput').value.trim(); notesData.body = document.getElementById('notesBodyInput').value; notesData.includeOnExport = document.getElementById('includeNotesOnExport').checked; closeNotesModal(); showToast('Zapisano notatki'); }
+
+        function wrapCanvasText(targetCtx, text, maxWidth) {
+            const lines = [];
+            String(text || '').split('\n').forEach(p => {
+                if (!p.trim()) { lines.push(''); return; }
+                const words = p.split(/\s+/); let current = words[0] || '';
+                for (let i = 1; i < words.length; i++) { const test = current + ' ' + words[i]; if (targetCtx.measureText(test).width > maxWidth) { lines.push(current); current = words[i]; } else current = test; }
+                lines.push(current);
+            });
+            return lines;
+        }
+
+        function exportNotesPagePNG(customStamp) {
+            const title = (notesData.title || 'Notatki do ćwiczenia').trim(), body = notesData.body || '';
+            if (!body.trim() && !title.trim()) { showToast('Wpisz i zapisz najpierw treść notatek'); return; }
+            const off = document.createElement('canvas'); off.width = 1240; off.height = 1754;
+            const octx = off.getContext('2d'); octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, 1240, 1754);
+            octx.fillStyle = '#0f172a'; octx.fillRect(0, 0, 1240, 130); octx.fillStyle = '#ffffff'; octx.font = '800 40px Inter, sans-serif'; octx.textAlign = 'left'; octx.textBaseline = 'middle'; octx.fillText(title, 70, 66);
+            octx.fillStyle = '#1e293b'; octx.font = '500 28px Inter, sans-serif'; let y = 210;
+            wrapCanvasText(octx, body, 1100).forEach(line => { if (y <= 1664) { octx.fillText(line, 70, y); y += 44; } });
+            const link = document.createElement('a'); link.download = `notatki_${customStamp || new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '')}.png`;
+            link.href = off.toDataURL('image/png'); document.body.appendChild(link); link.click(); document.body.removeChild(link); showToast('Pobrano stronę notatek (.PNG)');
+        }
+
+        function openEditModal(player) { editingPlayerId = player.id; document.getElementById('editNumberInput').value = player.label || ''; document.getElementById('editNameInput').value = player.name || ''; document.getElementById('editModal').classList.remove('hidden'); setTimeout(() => { document.getElementById('editNumberInput').focus(); document.getElementById('editNumberInput').select(); }, 50); }
+        function closeEditModal() { editingPlayerId = null; document.getElementById('editModal').classList.add('hidden'); }
+        function savePlayerNumber() { const val = document.getElementById('editNumberInput').value.trim().toUpperCase(), nameVal = document.getElementById('editNameInput').value.trim(); if (editingPlayerId !== null && (val || nameVal)) { const p = state.players.find(pl => pl.id === editingPlayerId); if (p) { if (val) p.label = val; p.name = nameVal; pushHistory(); render(); } } closeEditModal(); }
+        function deleteEditingPlayer() { if (editingPlayerId !== null) { state.players = state.players.filter(p => p.id !== editingPlayerId); pushHistory(); render(); } closeEditModal(); }
+
+        document.getElementById('editNumberInput').addEventListener('keydown', e => { if (e.key === 'Enter') savePlayerNumber(); if (e.key === 'Escape') closeEditModal(); });
+        document.getElementById('editNameInput').addEventListener('keydown', e => { if (e.key === 'Enter') savePlayerNumber(); if (e.key === 'Escape') closeEditModal(); });
+
+        function openClearModal() { document.getElementById('clearModal').classList.remove('hidden'); }
+        function closeClearModal() { document.getElementById('clearModal').classList.add('hidden'); }
+        function confirmClearAll() { state = { players: [], balls: [], equip: [], texts: [], drawings: [] }; pushHistory(); render(); closeClearModal(); showToast('Tablica wyczyszczona'); }
+
+        const LIB_KEY = 'tablica_taktyczna_library_v1';
+        function readLibrary() { try { const p = JSON.parse(localStorage.getItem(LIB_KEY) || '[]'); return Array.isArray(p) ? p : []; } catch (e) { return []; } }
+        function writeLibrary(items) { try { localStorage.setItem(LIB_KEY, JSON.stringify(items)); } catch (e) { showToast('Brak miejsca w pamięci'); } }
+
+        function openLibraryModal() { const nameInput = document.getElementById('libSaveName'); if (!nameInput.value.trim() && notesData.title) nameInput.value = notesData.title; renderLibraryList(); document.getElementById('libraryModal').classList.remove('hidden'); }
+        function closeLibraryModal() { document.getElementById('libraryModal').classList.add('hidden'); }
+
+        function renderLibraryList() {
+            const list = document.getElementById('libraryList'), items = readLibrary();
+            if (!items.length) { list.innerHTML = '<div class="text-center text-xs text-slate-500 py-8">Brak zapisanych ćwiczeń.</div>'; return; }
+            const modeNames = { match: 'Mecz', drill: 'Ćwiczenia', setpiece: 'SFG' };
+            list.innerHTML = '';
+            items.forEach(item => {
+                const row = document.createElement('div'); row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800';
+                row.innerHTML = `<div class="min-w-0"><div class="text-sm font-bold text-white truncate">${escapeHtml(item.name)}</div><div class="text-[11px] text-slate-400">${modeNames[item.appMode] || 'Mecz'} • ${(item.frames && item.frames.length) || 1} kl. • ${escapeHtml(item.date || '')}</div></div>`;
+                const actions = document.createElement('div'); actions.className = 'flex items-center gap-1.5 shrink-0';
+                const loadBtn = document.createElement('button'); loadBtn.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold'; loadBtn.textContent = 'Wczytaj'; loadBtn.onclick = () => loadProjectFromLibrary(item.id);
+                const delBtn = document.createElement('button'); delBtn.className = 'px-2 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-400 text-xs font-bold'; delBtn.textContent = 'Usuń'; delBtn.onclick = () => deleteProjectFromLibrary(item.id);
+                actions.appendChild(loadBtn); actions.appendChild(delBtn); row.appendChild(actions); list.appendChild(row);
+            });
+        }
+
+        function saveProjectToLibrary() {
+            const nameInput = document.getElementById('libSaveName'), name = nameInput.value.trim();
+            if (!name) { showToast('Wpisz nazwę ćwiczenia'); nameInput.focus(); return; }
+            saveCurrentFrame(); const now = new Date();
+            const record = { id: Date.now() + Math.random(), name, date: `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`, appMode, pitchMode, pitchTheme, playerScale, equipScale, frames: cloneState(frames), notesData: cloneState(notesData) };
+            const items = readLibrary(); items.unshift(record); writeLibrary(items); nameInput.value = ''; renderLibraryList(); showToast('Zapisano w bibliotece');
+        }
+
+        function loadProjectFromLibrary(id) {
+            const item = readLibrary().find(x => x.id === id); if (!item) return;
+            stopAnimation(); appMode = item.appMode || 'match'; pitchMode = item.pitchMode || 'full'; pitchTheme = item.pitchTheme || 'white';
+            playerScale = item.playerScale || 1.0; equipScale = item.equipScale || 1.0;
+            notesData = item.notesData ? cloneState(item.notesData) : { title: '', body: '', includeOnExport: false };
+            frames = (item.frames && item.frames.length) ? cloneState(item.frames) : [cloneState(state)];
+            currentFrameIndex = 0; state = cloneState(frames[0]); viewZoom = 1.0; panX = 0; panY = 0;
+            document.getElementById('zoomLabel').textContent = '100%'; document.getElementById('scaleLabel').textContent = `${Math.round(playerScale * 100)}%`; document.getElementById('equipScaleLabel').textContent = `${Math.round(equipScale * 100)}%`;
+            syncHeaderUI(); history = [cloneState(state)]; historyIndex = 0; updateUndoRedoButtons(); renderFramesUI(); resizeCanvas(); closeLibraryModal(); switchWorkspace('board'); showToast(`Wczytano: ${item.name}`);
+        }
+
+        function deleteProjectFromLibrary(id) { writeLibrary(readLibrary().filter(x => x.id !== id)); renderLibraryList(); showToast('Usunięto z biblioteki'); }
+
+        function exportLibraryJSON() {
+            const bundle = { version: 2, exportedAt: new Date().toISOString(), library: readLibrary(), training: readTrainingStore() };
+            const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob); const link = document.createElement('a');
+            link.download = `pakiet_taktyczny_${new Date().toISOString().slice(0, 10)}.json`; link.href = url;
+            document.body.appendChild(link); link.click(); document.body.removeChild(link); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast('Wyeksportowano pakiet .JSON');
+        }
+
+        function mergeLogsById(existing = [], incoming = []) {
+            const map = new Map(existing.map(x => [x.id, x]));
+            incoming.forEach(x => { if (x && x.id) map.set(x.id, x); });
+            return Array.from(map.values());
+        }
+
+        function importLibraryJSON(e) {
+            const file = e.target.files && e.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result));
+                    if (Array.isArray(parsed)) { writeLibrary([...parsed, ...readLibrary()]); renderLibraryList(); showToast(`Zaimportowano ${parsed.length} ćwiczeń`); return; }
+                    if (!parsed || typeof parsed !== 'object') throw new Error('bad format');
+                    if (Array.isArray(parsed.library)) writeLibrary([...parsed.library, ...readLibrary()]);
+                    if (parsed.training && typeof parsed.training === 'object') {
+                        const cur = readTrainingStore(), inc = parsed.training;
+                        const pMap = new Map(cur.players.map(p => [p.id, p]));
+                        (inc.players || []).forEach(p => {
+                            const prev = pMap.get(p.id);
+                            pMap.set(p.id, prev ? { ...prev, ...p, individualLogs: mergeLogsById(prev.individualLogs, p.individualLogs) } : p);
+                        });
+                        const gMap = new Map(cur.groups.map(g => [g.id, g]));
+                        (inc.groups || []).forEach(g => {
+                            const prev = gMap.get(g.id);
+                            gMap.set(g.id, prev ? { ...prev, ...g, groupLogs: mergeLogsById(prev.groupLogs, g.groupLogs) } : g);
+                        });
+                        const hMap = new Map(cur.groupHistory.map(h => [h.id, h]));
+                        (inc.groupHistory || []).forEach(h => { if (h && h.id) hMap.set(h.id, h); });
+                        writeTrainingStore({ players: Array.from(pMap.values()), groups: Array.from(gMap.values()), groupHistory: Array.from(hMap.values()) });
+                    }
+                    renderLibraryList(); if (workspace === 'training') renderTrainingView(); updateNavBadge(); showToast('Zaimportowano pakiet .JSON');
+                } catch (err) { showToast('Nieprawidłowy plik .JSON'); }
+            };
+            reader.readAsText(file); e.target.value = '';
+        }
+
+        function exportPNG() {
+            const exportScale = 2, off = document.createElement('canvas');
+            off.width = Math.round(viewWidth * exportScale); off.height = Math.round(viewHeight * exportScale);
+            const octx = off.getContext('2d'); octx.scale(exportScale, exportScale); renderToContext(octx, viewWidth, viewHeight);
+            const now = new Date(), stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+            const link = document.createElement('a'); link.download = `tablica_taktyczna_${stamp}.png`; link.href = off.toDataURL('image/png');
+            document.body.appendChild(link); link.click(); document.body.removeChild(link);
+            if (notesData.includeOnExport && (notesData.body.trim() || notesData.title.trim())) setTimeout(() => exportNotesPagePNG(stamp), 300); else showToast('Zapisano obraz PNG');
+        }
+
+        function setupKeyboardShortcuts() {
+            window.addEventListener('keydown', (e) => {
+                if (workspace !== 'board') return;
+                const tag = document.activeElement && document.activeElement.tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+                else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+            });
+        }
+    </script>
+</body>
+</html>
