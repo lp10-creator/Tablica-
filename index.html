@@ -7,6 +7,8 @@
     <link rel="manifest" href="./manifest.json">
     <title>Tablica Taktyczna MVP</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * {
@@ -149,6 +151,13 @@
                 </svg>
                 <span class="hidden sm:inline">Biblioteka</span>
             </button>
+            <button id="btnExportPdfHeader" onclick="exportPDF()" title="Zapisz wszystkie klatki i notatki jako PDF"
+                class="tool-btn px-2.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-300 font-bold text-xs flex items-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="11" x2="15" y2="11"/>
+                </svg>
+                <span class="hidden sm:inline">PDF</span>
+            </button>
             <button id="btnExportPngHeader" onclick="exportPNG()" title="Pobierz obraz PNG"
                 class="tool-btn px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-950/50">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -208,7 +217,7 @@
                 <div id="framesList" class="flex items-center gap-1"></div>
                 <button onclick="addFrame()" title="Dodaj nową klatkę (kopiuje aktualny układ)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold shrink-0">+ Klatka</button>
                 <button onclick="togglePlayAnimation()" id="btnPlayAnim" title="Odtwórz płynną animację między klatkami" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-500/40 text-sky-300 text-[11px] font-bold shrink-0 flex items-center gap-1">▶ Odtwórz</button>
-                <button onclick="exportVideo()" id="btnExportVideo" title="Zapisz prezentację ruchu jako wideo (.webm)" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 text-[11px] font-bold shrink-0">⏺ Wideo</button>
+                <button onclick="exportVideo()" id="btnExportVideo" title="Zapisz prezentację ruchu jako wideo (.mp4 / .webm)" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 text-[11px] font-bold shrink-0">⏺ Wideo</button>
                 <button onclick="openNotesModal()" id="btnNotes" title="Dodatkowa strona z notatkami i opisem ćwiczenia" class="px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/35 border border-violet-500/40 text-violet-300 text-[11px] font-bold shrink-0">📝 Notatki</button>
                 <button onclick="deleteCurrentFrame()" id="btnDelFrame" title="Usuń bieżącą klatkę" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/25 border border-slate-700 text-rose-400 text-[11px] font-bold shrink-0 disabled:opacity-30 disabled:pointer-events-none">×</button>
             </div>
@@ -375,6 +384,11 @@
                     </div>
                 </div>
 
+                <button onclick="exportIndividualExcel()" title="Eksportuj raport z treningów indywidualnych do pliku Excel (.xlsx)"
+                    class="w-full mb-2.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5">
+                    <span>📊 Eksportuj raport indywidualny do Excel (.xlsx)</span>
+                </button>
+
                 <input id="rosterSearch" oninput="renderTrainingLists()" type="text" placeholder="Szukaj zawodnika lub grupy..."
                     class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 mb-2.5" />
 
@@ -478,7 +492,8 @@
             <div id="libraryList" class="flex-1 min-h-[140px] overflow-y-auto space-y-2 mb-3 pr-1"></div>
 
             <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800">
-                <button onclick="exportLibraryJSON()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs">Eksportuj pakiet .JSON</button>
+                <button onclick="exportPDF()" class="px-3 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-300 font-semibold text-xs">Zapisz PDF</button>
+                <button onclick="exportLibraryJSON()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs">Eksportuj .JSON</button>
                 <label class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs cursor-pointer">
                     Importuj .JSON
                     <input type="file" accept=".json,application/json" class="hidden" onchange="importLibraryJSON(event)" />
@@ -607,9 +622,9 @@
 
         function getFreshnessMeta(lastDateStr) {
             const d = daysSince(lastDateStr);
-            if (d === null || d > 42) return { dotClass: 'bg-rose-500', label: d === null ? 'brak wpisu' : `${d} dni temu` };
-            if (d <= 14) return { dotClass: 'bg-emerald-400', label: `${d} dni temu` };
-            return { dotClass: 'bg-amber-400', label: `${d} dni temu` };
+            if (d === null || d > 42) return { dotClass: 'bg-rose-500', statusText: 'Czerwona (>42 dni lub brak)', label: d === null ? 'brak wpisu' : `${d} dni temu` };
+            if (d <= 14) return { dotClass: 'bg-emerald-400', statusText: 'Zielona (0-14 dni)', label: `${d} dni temu` };
+            return { dotClass: 'bg-amber-400', statusText: 'Żółta (15-42 dni)', label: `${d} dni temu` };
         }
 
         function latestDate(logs = []) {
@@ -645,6 +660,7 @@
             document.getElementById('boardControlsGroup').classList.toggle('hidden', !isBoard);
             document.getElementById('boardActionGroup').classList.toggle('hidden', !isBoard);
             document.getElementById('btnExportPngHeader').classList.toggle('hidden', !isBoard);
+            document.getElementById('btnExportPdfHeader').classList.toggle('hidden', !isBoard);
             document.getElementById('navActiveLabel').textContent = isBoard ? 'Tablica' : 'Indyw. / Grupy';
 
             document.getElementById('navBtnBoard').className = isBoard
@@ -896,6 +912,87 @@
             }
         }
 
+        function exportIndividualExcel() {
+            if (typeof XLSX === 'undefined') {
+                showToast('Biblioteka Excel ładuje się — sprawdź internet');
+                return;
+            }
+            const store = readTrainingStore();
+            if (!store.players.length) {
+                showToast('Brak zawodników do wyeksportowania');
+                return;
+            }
+
+            const detailRows = [];
+            const summaryRows = [];
+
+            store.players.forEach(p => {
+                const logs = Array.isArray(p.individualLogs) ? [...p.individualLogs].sort((a, b) => (b.date || '').localeCompare(a.date || '')) : [];
+                const last = latestDate(logs);
+                const meta = getFreshnessMeta(last);
+
+                summaryRows.push({
+                    'Nr': p.number || '',
+                    'Zawodnik': p.name || '',
+                    'Pozycja': p.position || '',
+                    'Liczba treningów indywidualnych': logs.length,
+                    'Ostatni wpis': last || 'Brak',
+                    'Dni od ostatniego': daysSince(last) ?? '—',
+                    'Status kropki': meta.statusText
+                });
+
+                if (!logs.length) {
+                    detailRows.push({
+                        'Nr': p.number || '',
+                        'Zawodnik': p.name || '',
+                        'Pozycja': p.position || '',
+                        'Data': 'Brak wpisu',
+                        'Forma': '',
+                        'Nad czym była praca': '',
+                        'Efekt': '',
+                        'Kolejne zalecenia': '',
+                        'Dni temu': '—',
+                        'Status kropki': meta.statusText
+                    });
+                } else {
+                    logs.forEach(log => {
+                        const d = daysSince(log.date);
+                        detailRows.push({
+                            'Nr': p.number || '',
+                            'Zawodnik': p.name || '',
+                            'Pozycja': p.position || '',
+                            'Data': log.date || '',
+                            'Forma': log.mode || '',
+                            'Nad czym była praca': log.focus || '',
+                            'Efekt': log.result || '',
+                            'Kolejne zalecenia': log.nextSteps || '',
+                            'Dni temu': d ?? '—',
+                            'Status kropki': meta.statusText
+                        });
+                    });
+                }
+            });
+
+            const wb = XLSX.utils.book_new();
+            const wsDetails = XLSX.utils.json_to_sheet(detailRows);
+            const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+
+            wsDetails['!cols'] = [
+                { wch: 6 }, { wch: 24 }, { wch: 10 }, { wch: 12 }, { wch: 18 },
+                { wch: 36 }, { wch: 28 }, { wch: 28 }, { wch: 10 }, { wch: 22 }
+            ];
+            wsSummary['!cols'] = [
+                { wch: 6 }, { wch: 24 }, { wch: 10 }, { wch: 28 }, { wch: 14 }, { wch: 18 }, { wch: 24 }
+            ];
+
+            XLSX.utils.book_append_sheet(wb, wsSummary, 'Podsumowanie kadry');
+            XLSX.utils.book_append_sheet(wb, wsDetails, 'Treningi indywidualne');
+
+            const fileName = `raport_treningi_indywidualne_${todayISO()}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            showToast('Pobrano raport Excel (.xlsx)');
+        }
+
         function toggleGroupMember(groupId, playerId) {
             const store = readTrainingStore();
             const g = store.groups.find(x => x.id === groupId);
@@ -1124,28 +1221,112 @@
 
         function togglePlayAnimation() { isAnimating ? stopAnimation() : playSequence(); }
 
+        function pickVideoMimeType() {
+            const candidates = [
+                'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+                'video/mp4',
+                'video/webm;codecs=vp9',
+                'video/webm;codecs=vp8',
+                'video/webm'
+            ];
+            return candidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+        }
+
         function exportVideo() {
             saveCurrentFrame();
-            if (frames.length < 2) { showToast('Dodaj min. 2 klatki do nagrania prezentacji'); return; }
-            if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) { showToast('Brak wsparcia nagrywania wideo'); return; }
+            if (frames.length < 2) { showToast('Dodaj min. 2 klatki do nagrania wideo'); return; }
+            if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) { showToast('Brak wsparcia nagrywania wideo w tej przeglądarce'); return; }
             currentFrameIndex = 0; state = cloneState(frames[0]); renderFramesUI(); render();
             const stream = canvas.captureStream(30);
-            const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
-            const recorder = new MediaRecorder(stream, { mimeType });
+            const mimeType = pickVideoMimeType();
+            const isMp4 = mimeType.includes('mp4');
+            const ext = isMp4 ? 'mp4' : 'webm';
+            const options = mimeType ? { mimeType } : {};
+            const recorder = new MediaRecorder(stream, options);
             const chunks = [];
             recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
             recorder.onstop = () => {
-                const blob = new Blob(chunks, { type: 'video/webm' });
+                const blob = new Blob(chunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
-                link.download = `prezentacja_ruchu_${new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '')}.webm`;
+                link.download = `prezentacja_ruchu_${new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '')}.${ext}`;
                 link.href = url; document.body.appendChild(link); link.click(); document.body.removeChild(link);
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
-                showToast('Zapisano prezentację (.webm)');
+                showToast(`Zapisano wideo (.${ext})`);
             };
-            showToast('Nagrywam prezentację ruchu...');
+            showToast(`Nagrywam wideo (.${ext})...`);
             recorder.start();
             playSequence(() => setTimeout(() => { if (recorder.state !== 'inactive') recorder.stop(); }, 250));
+        }
+
+        function exportPDF() {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast('Biblioteka PDF ładuje się — sprawdź internet');
+                return;
+            }
+            saveCurrentFrame();
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+            const pageW = doc.internal.pageSize.getWidth();
+            const pageH = doc.internal.pageSize.getHeight();
+            const title = (notesData.title || 'Schemat taktyczny').trim();
+            const backupState = cloneState(state);
+
+            const exportScale = 2;
+            const off = document.createElement('canvas');
+            off.width = Math.round(viewWidth * exportScale);
+            off.height = Math.round(viewHeight * exportScale);
+            const octx = off.getContext('2d');
+
+            frames.forEach((f, idx) => {
+                if (idx > 0) doc.addPage('a4', 'landscape');
+                state = cloneState(f);
+                octx.setTransform(exportScale, 0, 0, exportScale, 0, 0);
+                renderToContext(octx, viewWidth, viewHeight);
+                const imgData = off.toDataURL('image/png');
+
+                doc.setFillColor(15, 23, 42);
+                doc.rect(0, 0, pageW, 14, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(11);
+                doc.setFont('helvetica', 'bold');
+                doc.text(`${title}  |  Klatka ${idx + 1} / ${frames.length}`, 10, 9);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                doc.text(todayISO(), pageW - 28, 9);
+
+                const availW = pageW - 20;
+                const availH = pageH - 26;
+                const ratio = Math.min(availW / viewWidth, availH / viewHeight);
+                const imgW = viewWidth * ratio;
+                const imgH = viewHeight * ratio;
+                const x = (pageW - imgW) / 2;
+                const y = 18 + (availH - imgH) / 2;
+                doc.addImage(imgData, 'PNG', x, y, imgW, imgH);
+            });
+
+            if (notesData.body && notesData.body.trim()) {
+                doc.addPage('a4', 'portrait');
+                const pW = doc.internal.pageSize.getWidth();
+                doc.setFillColor(15, 23, 42);
+                doc.rect(0, 0, pW, 22, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(14);
+                doc.setFont('helvetica', 'bold');
+                doc.text(title || 'Notatki do ćwiczenia', 14, 14);
+
+                doc.setTextColor(30, 41, 59);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(11);
+                const lines = doc.splitTextToSize(notesData.body, pW - 28);
+                doc.text(lines, 14, 34);
+            }
+
+            state = backupState;
+            render();
+
+            doc.save(`schematy_taktyczne_${todayISO()}.pdf`);
+            showToast('Zapisano plik PDF');
         }
 
         function togglePitchTheme() {
