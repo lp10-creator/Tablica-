@@ -47,12 +47,23 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+
+        /* Tryb pełnego ekranu + boczny pasek opcji */
+        body.is-fullscreen #mainHeader {
+            display: none;
+        }
+        body.is-fullscreen #fullscreenSideBar {
+            display: flex;
+        }
+        #fullscreenSideBar {
+            display: none;
+        }
     </style>
 </head>
 <body class="h-[100dvh] w-screen overflow-hidden flex flex-col bg-slate-950">
 
     <!-- Górny pasek narzędzi / akcji -->
-    <header class="shrink-0 bg-slate-900/95 border-b border-slate-800 px-2.5 sm:px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
+    <header id="mainHeader" class="shrink-0 bg-slate-900/95 border-b border-slate-800 px-2.5 sm:px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
         <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 max-w-full overflow-x-auto no-scrollbar">
             <button onclick="toggleNavDrawer()" title="Menu boczne: Tablica / Indywidualne i Grupy"
                 class="tool-btn shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-emerald-300 hover:bg-slate-700 flex items-center gap-1.5">
@@ -124,6 +135,14 @@
         </div>
 
         <div class="flex items-center gap-1.5 ml-auto shrink-0">
+            <button id="btnFullscreenHeader" onclick="toggleFullscreenMode()" title="Pełny ekran (pasek opcji z boku)"
+                class="tool-btn px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 font-bold text-xs flex items-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+                </svg>
+                <span class="hidden sm:inline">Pełny ekran</span>
+            </button>
+
             <div id="boardActionGroup" class="flex items-center gap-1.5">
                 <button id="btnUndo" onclick="undo()" title="Cofnij (Ctrl+Z)" disabled
                     class="tool-btn p-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 disabled:opacity-35 disabled:pointer-events-none hover:bg-slate-700">
@@ -205,6 +224,68 @@
 
     <!-- WIDOK 1: Tablica -->
     <main id="boardWorkspace" class="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden relative">
+        <!-- Boczny pasek opcji w trybie pełnego ekranu -->
+        <div id="fullscreenSideBar" class="fixed top-2.5 left-2.5 z-30 flex-col gap-1.5 bg-slate-900/95 border border-slate-700/90 backdrop-blur-md p-2 rounded-2xl shadow-2xl max-h-[calc(100dvh-20px)] overflow-y-auto no-scrollbar w-44">
+            <button onclick="toggleFullscreenMode()" class="w-full px-2.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-[11px] flex items-center justify-between">
+                <span>⤢ Wyjdź z ekranu</span>
+                <span>ESC</span>
+            </button>
+
+            <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                <button onclick="setAppMode('match')" class="py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-200 hover:bg-emerald-600 hover:text-white">Mecz</button>
+                <button onclick="setAppMode('drill')" class="py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-200 hover:bg-emerald-600 hover:text-white">Ćw.</button>
+                <button onclick="setAppMode('setpiece')" class="py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-200 hover:bg-emerald-600 hover:text-white">SFG</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                <button onclick="setPitchMode('full')" class="py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-200 hover:bg-emerald-600 hover:text-white">Całe</button>
+                <button onclick="setPitchMode('half')" class="py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-200 hover:bg-emerald-600 hover:text-white">Połowa</button>
+            </div>
+
+            <button onclick="togglePitchTheme()" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 hover:bg-slate-700">
+                Kolor boiska
+            </button>
+
+            <div class="flex items-center justify-between bg-slate-950 px-2 py-1 rounded-xl border border-slate-800 text-[10px]">
+                <span class="text-slate-400 font-bold">Pion</span>
+                <div class="flex items-center gap-1">
+                    <button onclick="changePlayerScale(-0.1)" class="w-5 h-5 rounded bg-slate-800 font-bold">−</button>
+                    <span id="fsScaleLabel" class="w-8 text-center font-bold">100%</span>
+                    <button onclick="changePlayerScale(0.1)" class="w-5 h-5 rounded bg-slate-800 font-bold">+</button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-slate-950 px-2 py-1 rounded-xl border border-slate-800 text-[10px]">
+                <span class="text-amber-400 font-bold">Sprz</span>
+                <div class="flex items-center gap-1">
+                    <button onclick="changeEquipScale(-0.1)" class="w-5 h-5 rounded bg-slate-800 font-bold">−</button>
+                    <span id="fsEquipScaleLabel" class="w-8 text-center font-bold text-amber-300">100%</span>
+                    <button onclick="changeEquipScale(0.1)" class="w-5 h-5 rounded bg-slate-800 font-bold">+</button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-slate-950 px-2 py-1 rounded-xl border border-slate-800 text-[10px]">
+                <span class="text-emerald-400 font-bold">Zoom</span>
+                <div class="flex items-center gap-1">
+                    <button onclick="changeZoom(-0.25)" class="w-5 h-5 rounded bg-slate-800 font-bold">−</button>
+                    <button onclick="resetZoom()" id="fsZoomLabel" class="w-8 text-center font-bold text-emerald-300">100%</button>
+                    <button onclick="changeZoom(0.25)" class="w-5 h-5 rounded bg-slate-800 font-bold">+</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1">
+                <button onclick="undo()" class="py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold">↶</button>
+                <button onclick="redo()" class="py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold">↷</button>
+                <button onclick="openClearModal()" class="py-1.5 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[11px] font-bold">🗑</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1">
+                <button onclick="openLibraryModal()" class="py-1.5 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 text-[10px] font-bold">Bibl.</button>
+                <button onclick="exportPDF()" class="py-1.5 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-bold">PDF</button>
+                <button onclick="exportPNG()" class="py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-[10px] font-extrabold">PNG</button>
+            </div>
+        </div>
+
         <div id="canvasWrapper" class="flex-1 min-h-0 min-w-0 flex items-center justify-center p-2 sm:p-4 bg-slate-950 relative overflow-hidden">
             <canvas id="pitchCanvas" class="rounded-xl shadow-2xl border border-slate-800/80"></canvas>
 
@@ -530,6 +611,7 @@
         let trainingTab = 'players';
         let selectedPlayerId = null;
         let selectedGroupId = null;
+        let isPseudoFullscreen = false;
 
         let pitchMode = 'full';
         let appMode = 'match';
@@ -669,6 +751,64 @@
             const el = document.getElementById('navPlayersBadge');
             if (el) el.textContent = `${store.players.length} / ${store.groups.length} gr.`;
         }
+
+        function syncScaleLabels() {
+            const p = `${Math.round(playerScale * 100)}%`;
+            const eq = `${Math.round(equipScale * 100)}%`;
+            const z = `${Math.round(viewZoom * 100)}%`;
+            document.getElementById('scaleLabel').textContent = p;
+            document.getElementById('equipScaleLabel').textContent = eq;
+            document.getElementById('zoomLabel').textContent = z;
+            const fsP = document.getElementById('fsScaleLabel');
+            const fsE = document.getElementById('fsEquipScaleLabel');
+            const fsZ = document.getElementById('fsZoomLabel');
+            if (fsP) fsP.textContent = p;
+            if (fsE) fsE.textContent = eq;
+            if (fsZ) fsZ.textContent = z;
+        }
+
+        function isFullscreenActive() {
+            return Boolean(document.fullscreenElement || document.webkitFullscreenElement || isPseudoFullscreen);
+        }
+
+        function syncFullscreenUI() {
+            document.body.classList.toggle('is-fullscreen', isFullscreenActive());
+            requestAnimationFrame(() => resizeCanvas());
+        }
+
+        async function toggleFullscreenMode() {
+            try {
+                if (isFullscreenActive()) {
+                    if (document.fullscreenElement && document.exitFullscreen) {
+                        await document.exitFullscreen();
+                    } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+                        document.webkitExitFullscreen();
+                    }
+                    isPseudoFullscreen = false;
+                } else {
+                    const root = document.documentElement;
+                    if (root.requestFullscreen) {
+                        await root.requestFullscreen();
+                    } else if (root.webkitRequestFullscreen) {
+                        root.webkitRequestFullscreen();
+                    } else {
+                        isPseudoFullscreen = true;
+                    }
+                }
+            } catch (e) {
+                isPseudoFullscreen = !isPseudoFullscreen;
+            }
+            syncFullscreenUI();
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) isPseudoFullscreen = false;
+            syncFullscreenUI();
+        });
+        document.addEventListener('webkitfullscreenchange', () => {
+            if (!document.webkitFullscreenElement) isPseudoFullscreen = false;
+            syncFullscreenUI();
+        });
 
         function toggleNavDrawer() {
             const drawer = document.getElementById('navDrawer');
@@ -856,6 +996,7 @@
             renderFramesUI();
             pushHistory();
             updateNavBadge();
+            syncScaleLabels();
             setupPointerEvents();
             setupKeyboardShortcuts();
 
@@ -878,8 +1019,8 @@
         function getPitchAspect() { return pitchMode === 'full' ? (105 / 68) : (68 / 52.5); }
 
         function resizeCanvas() {
-            const padX = window.innerWidth < 640 ? 12 : 28;
-            const padY = window.innerWidth < 640 ? 12 : 28;
+            const padX = isFullscreenActive() ? 16 : (window.innerWidth < 640 ? 12 : 28);
+            const padY = isFullscreenActive() ? 16 : (window.innerWidth < 640 ? 12 : 28);
             const availW = Math.max(260, (wrapper.clientWidth || window.innerWidth - 120) - padX);
             const availH = Math.max(220, (wrapper.clientHeight || window.innerHeight - 140) - padY);
             const aspect = getPitchAspect();
@@ -890,7 +1031,16 @@
             canvas.height = Math.round(viewHeight * currentDpr);
             canvas.style.width = `${Math.round(viewWidth)}px`;
             canvas.style.height = `${Math.round(viewHeight)}px`;
+            clampPan();
             render();
+        }
+
+        function clampPan() {
+            if (viewZoom <= 1.0) { panX = 0; panY = 0; return; }
+            const maxPanX = (viewWidth * (viewZoom - 1)) / 2 + viewWidth * 0.15;
+            const maxPanY = (viewHeight * (viewZoom - 1)) / 2 + viewHeight * 0.15;
+            panX = Math.max(-maxPanX, Math.min(maxPanX, panX));
+            panY = Math.max(-maxPanY, Math.min(maxPanY, panY));
         }
 
         function cloneState(s) { return JSON.parse(JSON.stringify(s)); }
@@ -919,14 +1069,15 @@
         }
 
         function setTool(tool) { currentTool = tool; document.querySelectorAll('aside button[data-tool]').forEach(btn => btn.classList.toggle('active', btn.dataset.tool === tool)); document.getElementById('toolHint').textContent = TOOL_HINTS[tool] || ''; canvas.style.cursor = tool === 'select' ? 'grab' : 'crosshair'; }
-        function setPitchMode(mode) { pitchMode = mode; syncHeaderUI(); resizeCanvas(); }
+        function setPitchMode(mode) { pitchMode = mode; resetZoom(); syncHeaderUI(); resizeCanvas(); }
 
         function setAppMode(mode) {
-            appMode = mode; syncHeaderUI();
-            if (mode === 'match') { playerScale = 1.0; resetZoom(); pitchMode = 'full'; syncHeaderUI(); resizeCanvas(); showToast('Tryb 1: Tablica meczowa'); }
-            else if (mode === 'drill') { playerScale = 0.8; resetZoom(); showToast('Tryb 2: Ćwiczenia (małe pionki + sprzęt)'); }
-            else if (mode === 'setpiece') { playerScale = 0.85; pitchMode = 'half'; syncHeaderUI(); resizeCanvas(); setZoomAt(1.8, viewWidth / 2, viewHeight * 0.25); showToast('Tryb 3: SFG (większy zoom pod tłok)'); }
-            document.getElementById('scaleLabel').textContent = `${Math.round(playerScale * 100)}%`; render();
+            appMode = mode;
+            if (mode === 'match') { playerScale = 1.0; pitchMode = 'full'; resetZoom(); syncHeaderUI(); resizeCanvas(); showToast('Tryb 1: Tablica meczowa'); }
+            else if (mode === 'drill') { playerScale = 0.8; resetZoom(); syncHeaderUI(); resizeCanvas(); showToast('Tryb 2: Ćwiczenia (małe pionki + sprzęt)'); }
+            else if (mode === 'setpiece') { playerScale = 0.85; pitchMode = 'half'; resetZoom(); syncHeaderUI(); resizeCanvas(); showToast('Tryb 3: SFG (połowa boiska, 100%)'); }
+            syncScaleLabels();
+            render();
         }
 
         function saveCurrentFrame() { frames[currentFrameIndex] = cloneState(state); }
@@ -1004,21 +1155,23 @@
         }
 
         function togglePitchTheme() { pitchTheme = pitchTheme === 'white' ? 'green' : 'white'; if (pitchTheme === 'white' && strokeColor === '#ffffff') setStrokeColor('#0f172a'); if (pitchTheme === 'green' && strokeColor === '#0f172a') setStrokeColor('#ffffff'); syncHeaderUI(); render(); }
-        function changePlayerScale(delta) { playerScale = Math.max(0.25, Math.min(1.75, Math.round((playerScale + delta) * 100) / 100)); document.getElementById('scaleLabel').textContent = `${Math.round(playerScale * 100)}%`; render(); }
-        function changeEquipScale(delta) { equipScale = Math.max(0.25, Math.min(1.75, Math.round((equipScale + delta) * 100) / 100)); document.getElementById('equipScaleLabel').textContent = `${Math.round(equipScale * 100)}%`; render(); }
+        function changePlayerScale(delta) { playerScale = Math.max(0.25, Math.min(1.75, Math.round((playerScale + delta) * 100) / 100)); syncScaleLabels(); render(); }
+        function changeEquipScale(delta) { equipScale = Math.max(0.25, Math.min(1.75, Math.round((equipScale + delta) * 100) / 100)); syncScaleLabels(); render(); }
         function toggleCurveDirection() { curvePresetIndex = (curvePresetIndex + 1) % CURVE_PRESETS.length; curveDir = CURVE_PRESETS[curvePresetIndex].dir; document.getElementById('curveDirLabel').textContent = CURVE_PRESETS[curvePresetIndex].label; setTool('curve'); }
 
         function setZoomAt(newZoom, anchorX, anchorY) {
             const clamped = Math.max(0.6, Math.min(4.5, Math.round(newZoom * 100) / 100));
             const cx = anchorX !== undefined ? anchorX : viewWidth / 2, cy = anchorY !== undefined ? anchorY : viewHeight / 2;
             const worldX = (cx - panX) / viewZoom, worldY = (cy - panY) / viewZoom;
-            viewZoom = clamped; panX = cx - worldX * viewZoom; panY = cy - worldY * viewZoom;
-            if (viewZoom === 1.0) { panX = 0; panY = 0; }
-            document.getElementById('zoomLabel').textContent = `${Math.round(viewZoom * 100)}%`; render();
+            viewZoom = clamped;
+            if (viewZoom <= 1.0) { viewZoom = 1.0; panX = 0; panY = 0; }
+            else { panX = cx - worldX * viewZoom; panY = cy - worldY * viewZoom; clampPan(); }
+            syncScaleLabels();
+            render();
         }
 
         function changeZoom(delta) { setZoomAt(viewZoom + delta); }
-        function resetZoom() { viewZoom = 1.0; panX = 0; panY = 0; document.getElementById('zoomLabel').textContent = '100%'; render(); }
+        function resetZoom() { viewZoom = 1.0; panX = 0; panY = 0; syncScaleLabels(); render(); }
 
         function setStrokeColor(color) {
             strokeColor = color;
@@ -1356,8 +1509,7 @@
             const item = readLibrary().find(x => x.id === id); if (!item) return;
             stopAnimation(); appMode = item.appMode || 'match'; pitchMode = item.pitchMode || 'full'; pitchTheme = item.pitchTheme || 'white'; playerScale = item.playerScale || 1.0; equipScale = item.equipScale || 1.0;
             notesData = item.notesData ? cloneState(item.notesData) : { title: '', body: '', includeOnExport: false }; frames = (item.frames && item.frames.length) ? cloneState(item.frames) : [cloneState(state)];
-            currentFrameIndex = 0; state = cloneState(frames[0]); viewZoom = 1.0; panX = 0; panY = 0;
-            document.getElementById('zoomLabel').textContent = '100%'; document.getElementById('scaleLabel').textContent = `${Math.round(playerScale * 100)}%`; document.getElementById('equipScaleLabel').textContent = `${Math.round(equipScale * 100)}%`;
+            currentFrameIndex = 0; state = cloneState(frames[0]); resetZoom(); syncScaleLabels();
             syncHeaderUI(); history = [cloneState(state)]; historyIndex = 0; updateUndoRedoButtons(); renderFramesUI(); resizeCanvas(); closeLibraryModal(); switchWorkspace('board'); showToast(`Wczytano: ${item.name}`);
         }
 
