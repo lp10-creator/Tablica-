@@ -63,7 +63,7 @@
 
     <header id="mainHeader" class="shrink-0 bg-slate-900/95 border-b border-slate-800 px-2.5 sm:px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
         <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 max-w-full overflow-x-auto no-scrollbar">
-            <button onclick="toggleNavDrawer()" title="Menu boczne: Tablica / Indywidualne i Grupy"
+            <button onclick="toggleNavDrawer()" title="Menu boczne: Tablica / Indywidualne i Grupy / Analiza"
                 class="tool-btn shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-emerald-300 hover:bg-slate-700 flex items-center gap-1.5">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                     <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
@@ -186,15 +186,21 @@
         </div>
 
         <button id="navBtnBoard" onclick="switchWorkspace('board')"
-            class="w-full text-left px-3.5 py-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 font-bold text-sm flex items-center justify-between">
+            class="w-full text-left px-3.5 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-200 hover:bg-slate-800 font-bold text-sm flex items-center justify-between">
             <span>⚽ Tablica taktyczna</span>
-            <span class="text-[10px] uppercase tracking-wider">Aktywne</span>
+            <span id="navBoardBadge" class="text-[10px] uppercase tracking-wider text-emerald-300"></span>
         </button>
 
         <button id="navBtnTraining" onclick="switchWorkspace('training')"
             class="w-full text-left px-3.5 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-200 hover:bg-slate-800 font-bold text-sm flex items-center justify-between">
             <span>🎯 Indywidualne i Grupy</span>
             <span id="navPlayersBadge" class="text-[11px] px-2 py-0.5 rounded-md bg-slate-950 text-slate-300">0</span>
+        </button>
+
+        <button id="navBtnAnalysis" onclick="switchWorkspace('analysis')"
+            class="w-full text-left px-3.5 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-200 hover:bg-slate-800 font-bold text-sm flex items-center justify-between">
+            <span>📈 Analiza meczowa</span>
+            <span id="navMatchesBadge" class="text-[11px] px-2 py-0.5 rounded-md bg-slate-950 text-sky-300">0 m.</span>
         </button>
 
         <div class="mt-2 p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400 space-y-1.5">
@@ -205,7 +211,7 @@
         </div>
 
         <div class="mt-auto pt-3 border-t border-slate-800 text-[11px] text-slate-500">
-            Kropka zawodnika liczy tylko jego trening indywidualny. Kropka grupy liczy tylko trening grupowy.
+            Kadra jest współdzielona między treningiem a analizą meczową.
         </div>
     </nav>
 
@@ -437,6 +443,129 @@
         </div>
     </section>
 
+    <!-- WIDOK 3: Analiza meczowa (Logger + Arkusze + Mecze + Eksport .xlsx) -->
+    <section id="analysisWorkspace" class="hidden flex-1 min-h-0 overflow-y-auto bg-slate-950 p-3 sm:p-4">
+        <div class="max-w-7xl mx-auto space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Mecz:</span>
+                    <select id="matchSelect" onchange="selectMatch(this.value)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white"></select>
+                    <button onclick="createNewMatch()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">+ Nowy mecz</button>
+                    <button onclick="deleteActiveMatch()" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-bold text-xs">Usuń mecz</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportMatchExcel()" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold text-xs">📊 Eksport meczu (.xlsx)</button>
+                    <button onclick="exportAllMatchesExcel()" class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-bold text-xs">📈 Trend wszystkich meczów (.xlsx)</button>
+                </div>
+            </div>
+
+            <div id="matchMetaForm" class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                <input id="matchDateInput" onchange="updateActiveMatchMeta()" type="date" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+                <input id="matchOpponentInput" onchange="updateActiveMatchMeta()" type="text" placeholder="Rywal" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-semibold text-white" />
+                <input id="matchScoreInput" onchange="updateActiveMatchMeta()" type="text" placeholder="Wynik (np. 2:1)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-semibold text-white" />
+                <select id="matchVenueInput" onchange="updateActiveMatchMeta()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                    <option value="Dom">Dom</option>
+                    <option value="Wyjazd">Wyjazd</option>
+                    <option value="Neutralny">Neutralny</option>
+                </select>
+                <input id="matchNoteInput" onchange="updateActiveMatchMeta()" type="text" placeholder="Notatka (np. pressing, połowa)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200" />
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-white">Logger (z nagrania)</h3>
+                            <div class="text-[10px] text-slate-400">Skróty: 1–5 zdarzenie, Backspace cofnij</div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input id="matchMinuteInput" type="text" placeholder="Min (np. 34')" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                            <button onclick="undoLastMatchEvent()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold">↶ Cofnij</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-[11px] font-bold text-slate-400 mb-1.5">1. Wybierz zawodnika (lub ZESPÓŁ):</div>
+                        <div id="loggerPlayersGrid" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1 bg-slate-950 rounded-xl border border-slate-800"></div>
+                    </div>
+
+                    <div>
+                        <div class="text-[11px] font-bold text-slate-400 mb-1.5">2. Kliknij zdarzenie (2 i 4 liczone oddzielnie):</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button onclick="logMatchEvent('prog_acc')" class="p-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-left">
+                                <div class="text-xs font-extrabold text-emerald-300">1. Celne progresywne</div>
+                                <div class="text-[10px] text-slate-400">Podanie łamiące linie</div>
+                            </button>
+                            <button onclick="logMatchEvent('prog_rec_acc')" class="p-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-left">
+                                <div class="text-xs font-extrabold text-sky-300">2. Prog. po przechwycie</div>
+                                <div class="text-[10px] text-slate-400">Osobny licznik + do sumy</div>
+                            </button>
+                            <button onclick="logMatchEvent('rec_miss')" class="p-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-left">
+                                <div class="text-xs font-extrabold text-rose-300">3. Niecelne po przechwycie</div>
+                                <div class="text-[10px] text-slate-400">Wchodzi do mianownika %</div>
+                            </button>
+                            <button onclick="logMatchEvent('rec_acc')" class="p-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-left">
+                                <div class="text-xs font-extrabold text-amber-300">4. Celne po przechwycie</div>
+                                <div class="text-[10px] text-slate-400">Osobny licznik + do sumy</div>
+                            </button>
+                            <button onclick="logMatchEvent('key_pass')" class="sm:col-span-2 p-3 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/40 text-left">
+                                <div class="text-xs font-extrabold text-violet-300">5. Kluczowe podanie / stworzenie okazji</div>
+                                <div class="text-[10px] text-slate-400">Ostatnia piłka otwierająca / zagrożenie</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-[11px] font-bold text-slate-400 mb-1">Ostatnie kliknięcia:</div>
+                        <div id="matchEventFeed" class="space-y-1 max-h-32 overflow-y-auto text-[11px]"></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                            <h3 class="text-sm font-extrabold text-white">Arkusz zespołowy</h3>
+                            <div class="flex items-center gap-2 text-[11px]">
+                                <span id="teamUnassignedBadge" class="text-slate-400"></span>
+                                <button onclick="resetTeamUnassignedStats()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 border border-slate-700 text-rose-300 font-bold">Wyzeruj „ZESPÓŁ”</button>
+                            </div>
+                        </div>
+                        <div id="matchTeamSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                            <h3 class="text-sm font-extrabold text-white">Arkusz zawodników</h3>
+                            <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                                <input id="filterActivePlayers" type="checkbox" onchange="renderAnalysisView()" class="accent-emerald-500" />
+                                <span>Tylko aktywni (&gt;0 min lub akcji)</span>
+                            </label>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-slate-800 text-[10px] uppercase text-slate-400">
+                                        <th class="py-2 px-1.5">Zawodnik</th>
+                                        <th class="py-2 px-1.5 text-center">Min</th>
+                                        <th class="py-2 px-1.5 text-center" title="1. Celne progresywne">1. Prog</th>
+                                        <th class="py-2 px-1.5 text-center" title="2. Prog. po przechwycie">2. Przech. Prog</th>
+                                        <th class="py-2 px-1.5 text-center" title="3. Niecelne po przechwycie">3. Przech. Niec.</th>
+                                        <th class="py-2 px-1.5 text-center" title="4. Celne po przechwycie">4. Przech. Cel.</th>
+                                        <th class="py-2 px-1.5 text-center" title="5. Kluczowe / okazja">5. Klucz.</th>
+                                        <th class="py-2 px-1.5 text-center text-emerald-300">Celne przech.</th>
+                                        <th class="py-2 px-1.5 text-center text-sky-300">% Cel. przech.</th>
+                                        <th class="py-2 px-1.5 text-center text-amber-300">% Prog/Cel.</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="matchPlayersTableBody" class="divide-y divide-slate-800/70"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Modale -->
     <div id="textModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
@@ -589,6 +718,9 @@
         let lastPinchDist = null;
         let lastPinchCenter = null;
 
+        let selectedLoggerPlayerId = 'TEAM';
+        let activeMatchId = null;
+
         const TOOL_HINTS = {
             select: 'Przesuwaj pionki • 2× kliknij numer lub tekst, aby zmienić',
             pan: 'Przeciągnij boisko, aby przesunąć widok (działa też Spacja / 2 palce)',
@@ -612,12 +744,31 @@
         const TRAINING_KEY = 'tablica_taktyczna_training_v1';
         const LIB_KEY = 'tablica_taktyczna_library_v1';
         const LIB_FOLDERS_KEY = 'tablica_taktyczna_library_folders_v1';
+        const MATCHES_KEY = 'tablica_taktyczna_matches_v1';
+
+        const EVENT_LABELS = {
+            prog_acc: '1. Prog. celne',
+            prog_rec_acc: '2. Prog. po przechwycie',
+            rec_miss: '3. Niecelne po przechwycie',
+            rec_acc: '4. Celne po przechwycie',
+            key_pass: '5. Kluczowe / okazja'
+        };
+        const EVENT_SHORTCUTS = {
+            Digit1: 'prog_acc',
+            Digit2: 'prog_rec_acc',
+            Digit3: 'rec_miss',
+            Digit4: 'rec_acc',
+            Digit5: 'key_pass',
+            Numpad1: 'prog_acc',
+            Numpad2: 'prog_rec_acc',
+            Numpad3: 'rec_miss',
+            Numpad4: 'rec_acc',
+            Numpad5: 'key_pass'
+        };
 
         function safeStorageGet(key, fallback) {
-            try {
-                const raw = localStorage.getItem(key);
-                return raw ? JSON.parse(raw) : fallback;
-            } catch (e) { return fallback; }
+            try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+            catch (e) { return fallback; }
         }
         function safeStorageSet(key, value) {
             try { localStorage.setItem(key, JSON.stringify(value)); return true; }
@@ -634,7 +785,44 @@
                 groupHistory: Array.isArray(p.groupHistory) ? p.groupHistory : []
             };
         }
-        function writeTrainingStore(store) { safeStorageSet(TRAINING_KEY, store); updateNavBadge(); }
+        function writeTrainingStore(store) { safeStorageSet(TRAINING_KEY, store); updateNavBadges(); }
+
+        function readMatches() {
+            const m = safeStorageGet(MATCHES_KEY, []);
+            return Array.isArray(m) ? m : [];
+        }
+        function writeMatches(matches) { safeStorageSet(MATCHES_KEY, matches); updateNavBadges(); }
+
+        function emptyPlayerStats() {
+            return { minutes: 0, prog_acc: 0, prog_rec_acc: 0, rec_miss: 0, rec_acc: 0, key_pass: 0 };
+        }
+        function ensureMatchStructure(match) {
+            match.teamStats = Object.assign(emptyPlayerStats(), match.teamStats || {});
+            match.playerStats = match.playerStats && typeof match.playerStats === 'object' ? match.playerStats : {};
+            match.events = Array.isArray(match.events) ? match.events : [];
+            return match;
+        }
+        function ensureActiveMatch() {
+            let matches = readMatches().map(ensureMatchStructure);
+            if (!matches.length) {
+                const m = ensureMatchStructure({
+                    id: `m_${Date.now()}`,
+                    date: todayISO(),
+                    opponent: 'Rywal 1',
+                    score: '',
+                    venue: 'Dom',
+                    note: '',
+                    teamStats: emptyPlayerStats(),
+                    playerStats: {},
+                    events: []
+                });
+                matches = [m];
+                writeMatches(matches);
+            }
+            if (!activeMatchId || !matches.some(m => m.id === activeMatchId)) activeMatchId = matches[0].id;
+            return matches;
+        }
+
         function readLibraryFolders() { const f = safeStorageGet(LIB_FOLDERS_KEY, []); return Array.isArray(f) ? f.filter(x => x && x.id && x.name) : []; }
         function writeLibraryFolders(f) { safeStorageSet(LIB_FOLDERS_KEY, f); }
         function readLibrary() {
@@ -646,19 +834,22 @@
         function writeLibrary(items) { safeStorageSet(LIB_KEY, items); }
 
         function todayISO() { return new Date().toISOString().slice(0, 10); }
-        function daysSince(dateStr) {
-            if (!dateStr) return null;
-            const d = new Date(`${dateStr}T12:00:00`);
-            return isNaN(d.getTime()) ? null : Math.floor((Date.now() - d.getTime()) / 86400000);
-        }
+        function daysSince(dateStr) { if (!dateStr) return null; const d = new Date(`${dateStr}T12:00:00`); return isNaN(d.getTime()) ? null : Math.floor((Date.now() - d.getTime()) / 86400000); }
         function getFreshnessMeta(lastDateStr) {
             const d = daysSince(lastDateStr);
-            if (d === null || d > 42) return { dotClass: 'bg-rose-500', statusText: 'Czerwona (>42 dni lub brak)', label: d === null ? 'brak wpisu' : `${d} dni temu` };
-            if (d <= 14) return { dotClass: 'bg-emerald-400', statusText: 'Zielona (0-14 dni)', label: `${d} dni temu` };
-            return { dotClass: 'bg-amber-400', statusText: 'Żółta (15-42 dni)', label: `${d} dni temu` };
+            if (d === null || d > 42) return { dotClass: 'bg-rose-500', label: d === null ? 'brak wpisu' : `${d} dni temu` };
+            if (d <= 14) return { dotClass: 'bg-emerald-400', label: `${d} dni temu` };
+            return { dotClass: 'bg-amber-400', label: `${d} dni temu` };
         }
         function latestDate(logs = []) { return logs.length ? (logs.map(l => l.date).filter(Boolean).sort().pop() || null) : null; }
-        function updateNavBadge() { const s = readTrainingStore(); const el = document.getElementById('navPlayersBadge'); if (el) el.textContent = `${s.players.length} / ${s.groups.length} gr.`; }
+        function updateNavBadges() {
+            const s = readTrainingStore();
+            const m = readMatches();
+            const pEl = document.getElementById('navPlayersBadge');
+            const mEl = document.getElementById('navMatchesBadge');
+            if (pEl) pEl.textContent = `${s.players.length} / ${s.groups.length} gr.`;
+            if (mEl) mEl.textContent = `${m.length} m.`;
+        }
         function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
 
         function syncScaleLabels() {
@@ -670,7 +861,6 @@
 
         function isFullscreenActive() { return Boolean(document.fullscreenElement || document.webkitFullscreenElement || isPseudoFullscreen); }
         function syncFullscreenUI() { document.body.classList.toggle('is-fullscreen', isFullscreenActive()); requestAnimationFrame(() => resizeCanvas()); }
-
         async function toggleFullscreenMode() {
             try {
                 if (isFullscreenActive()) {
@@ -686,25 +876,36 @@
             } catch (e) { isPseudoFullscreen = !isPseudoFullscreen; }
             syncFullscreenUI();
         }
-
         document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) isPseudoFullscreen = false; syncFullscreenUI(); });
         document.addEventListener('webkitfullscreenchange', () => { if (!document.webkitFullscreenElement) isPseudoFullscreen = false; syncFullscreenUI(); });
 
-        function toggleNavDrawer() { const d = document.getElementById('navDrawer'), b = document.getElementById('navDrawerBackdrop'), h = d.classList.contains('hidden'); d.classList.toggle('hidden', !h); b.classList.toggle('hidden', !h); updateNavBadge(); }
+        function toggleNavDrawer() { const d = document.getElementById('navDrawer'), b = document.getElementById('navDrawerBackdrop'), h = d.classList.contains('hidden'); d.classList.toggle('hidden', !h); b.classList.toggle('hidden', !h); updateNavBadges(); }
         function closeNavDrawer() { document.getElementById('navDrawer').classList.add('hidden'); document.getElementById('navDrawerBackdrop').classList.add('hidden'); }
 
         function switchWorkspace(target) {
             workspace = target;
             const isBoard = target === 'board';
+            const isTraining = target === 'training';
+            const isAnalysis = target === 'analysis';
             document.getElementById('boardWorkspace').classList.toggle('hidden', !isBoard);
-            document.getElementById('trainingWorkspace').classList.toggle('hidden', isBoard);
+            document.getElementById('trainingWorkspace').classList.toggle('hidden', !isTraining);
+            document.getElementById('analysisWorkspace').classList.toggle('hidden', !isAnalysis);
             ['boardControlsGroup', 'boardActionGroup', 'btnExportPngHeader', 'btnExportPdfHeader'].forEach(id => document.getElementById(id).classList.toggle('hidden', !isBoard));
-            document.getElementById('navActiveLabel').textContent = isBoard ? 'Tablica' : 'Indyw. / Grupy';
+
+            const labels = { board: 'Tablica', training: 'Indyw. / Grupy', analysis: 'Analiza' };
+            document.getElementById('navActiveLabel').textContent = labels[target] || 'Tablica';
+
+            document.getElementById('navBtnBoard').className = `w-full text-left px-3.5 py-3 rounded-xl border font-bold text-sm flex items-center justify-between ${isBoard ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200' : 'bg-slate-800/80 border-slate-700 text-slate-200 hover:bg-slate-800'}`;
+            document.getElementById('navBtnTraining').className = `w-full text-left px-3.5 py-3 rounded-xl border font-bold text-sm flex items-center justify-between ${isTraining ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200' : 'bg-slate-800/80 border-slate-700 text-slate-200 hover:bg-slate-800'}`;
+            document.getElementById('navBtnAnalysis').className = `w-full text-left px-3.5 py-3 rounded-xl border font-bold text-sm flex items-center justify-between ${isAnalysis ? 'bg-sky-500/20 border-sky-500/40 text-sky-200' : 'bg-slate-800/80 border-slate-700 text-slate-200 hover:bg-slate-800'}`;
+
             closeNavDrawer();
             if (isBoard) requestAnimationFrame(() => resizeCanvas());
-            else renderTrainingView();
+            else if (isTraining) renderTrainingView();
+            else if (isAnalysis) renderAnalysisView(true);
         }
 
+        // --- TRENING ---
         function setTrainingTab(tab) {
             trainingTab = tab;
             document.getElementById('tabPlayers').className = tab === 'players' ? 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white' : 'flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
@@ -713,26 +914,22 @@
             document.getElementById('addGroupBox').classList.toggle('hidden', tab !== 'groups');
             renderTrainingView();
         }
-
         function addRosterPlayer() { const n = document.getElementById('newPlayerName'), num = document.getElementById('newPlayerNum'), pos = document.getElementById('newPlayerPos'); if (!n.value.trim()) { showToast('Wpisz imię i nazwisko'); return; } const s = readTrainingStore(), p = { id: `p_${Date.now()}`, number: num.value.trim().toUpperCase(), name: n.value.trim(), position: pos.value.trim().toUpperCase(), individualLogs: [] }; s.players.push(p); writeTrainingStore(s); selectedPlayerId = p.id; num.value = ''; n.value = ''; pos.value = ''; renderTrainingView(); }
         function addTrainingGroup() { const n = document.getElementById('newGroupName'); if (!n.value.trim()) { showToast('Wpisz nazwę grupy'); return; } const s = readTrainingStore(), g = { id: `g_${Date.now()}`, name: n.value.trim(), memberIds: [], groupLogs: [] }; s.groups.push(g); writeTrainingStore(s); selectedGroupId = g.id; n.value = ''; renderTrainingView(); }
         function renderTrainingView() { renderTrainingLists(); renderTrainingDetail(); }
-
         function renderTrainingLists() {
             const s = readTrainingStore(), q = (document.getElementById('rosterSearch').value || '').trim().toLowerCase(), list = document.getElementById('trainingRosterList');
             list.innerHTML = '';
             if (trainingTab === 'players') {
-                const items = s.players.filter(p => !q || `${p.number} ${p.name} ${p.position}`.toLowerCase().includes(q));
-                items.forEach(p => {
+                s.players.filter(p => !q || `${p.number} ${p.name} ${p.position}`.toLowerCase().includes(q)).forEach(p => {
                     const meta = getFreshnessMeta(latestDate(p.individualLogs)), btn = document.createElement('button');
                     btn.onclick = () => { selectedPlayerId = p.id; renderTrainingView(); };
                     btn.className = `w-full text-left px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2 ${p.id === selectedPlayerId ? 'bg-emerald-500/15 border-emerald-500/50 text-white' : 'bg-slate-950 border-slate-800 text-slate-200'}`;
-                    btn.innerHTML = `<div class="min-w-0 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${meta.dotClass}"></span><span class="text-xs font-bold truncate">${escapeHtml(p.name)}</span></div><span class="text-[10px] text-slate-400">${escapeHtml(p.position || '')}</span>`;
+                    btn.innerHTML = `<div class="min-w-0 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${meta.dotClass}"></span><span class="text-xs font-bold truncate">${escapeHtml(p.number ? `#${p.number} ` : '')}${escapeHtml(p.name)}</span></div><span class="text-[10px] text-slate-400">${escapeHtml(p.position || '')}</span>`;
                     list.appendChild(btn);
                 });
             } else {
-                const items = s.groups.filter(g => !q || g.name.toLowerCase().includes(q));
-                items.forEach(g => {
+                s.groups.filter(g => !q || g.name.toLowerCase().includes(q)).forEach(g => {
                     const meta = getFreshnessMeta(latestDate(g.groupLogs)), btn = document.createElement('button');
                     btn.onclick = () => { selectedGroupId = g.id; renderTrainingView(); };
                     btn.className = `w-full text-left px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2 ${g.id === selectedGroupId ? 'bg-emerald-500/15 border-emerald-500/50 text-white' : 'bg-slate-950 border-slate-800 text-slate-200'}`;
@@ -741,7 +938,6 @@
                 });
             }
         }
-
         function renderTrainingDetail() {
             const s = readTrainingStore(), pane = document.getElementById('trainingDetailPane');
             if (trainingTab === 'players') {
@@ -763,29 +959,335 @@
                 <div class="space-y-2">${[...(g.groupLogs || [])].reverse().map(l => `<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs"><div class="font-bold text-sky-300">${escapeHtml(l.date)} • ${escapeHtml(l.mode || '')}</div><div class="text-slate-200 mt-1">${escapeHtml(l.focus || '')}</div></div>`).join('')}</div>`;
             }
         }
-
         function exportIndividualExcel() {
             if (typeof XLSX === 'undefined') { showToast('Brak biblioteki XLSX'); return; }
             const s = readTrainingStore();
             if (!s.players.length) { showToast('Brak zawodników'); return; }
             const rows = s.players.flatMap(p => (p.individualLogs || []).length ? p.individualLogs.map(l => ({ Nr: p.number || '', Zawodnik: p.name, Data: l.date, Forma: l.mode || '', Praca: l.focus || '' })) : [{ Nr: p.number || '', Zawodnik: p.name, Data: 'Brak', Forma: '', Praca: '' }]);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Indywidualne');
-            XLSX.writeFile(wb, `raport_indywidualne_${todayISO()}.xlsx`);
+            const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Indywidualne'); XLSX.writeFile(wb, `raport_indywidualne_${todayISO()}.xlsx`);
         }
-
         function toggleGroupMember(gid, pid) { const s = readTrainingStore(), g = s.groups.find(x => x.id === gid); if (!g) return; const set = new Set(g.memberIds || []); set.has(pid) ? set.delete(pid) : set.add(pid); g.memberIds = [...set]; writeTrainingStore(s); renderTrainingView(); }
         function submitIndividualSession(e, pid) { e.preventDefault(); const fd = new FormData(e.target), s = readTrainingStore(), p = s.players.find(x => x.id === pid); if (!p) return; p.individualLogs.push({ id: `l_${Date.now()}`, date: String(fd.get('date') || todayISO()), mode: String(fd.get('mode') || ''), focus: String(fd.get('focus') || '') }); writeTrainingStore(s); renderTrainingView(); }
         function submitGroupSession(e, gid) { e.preventDefault(); const fd = new FormData(e.target), s = readTrainingStore(), g = s.groups.find(x => x.id === gid); if (!g) return; const entry = { id: `gl_${Date.now()}`, date: String(fd.get('date') || todayISO()), mode: String(fd.get('mode') || ''), focus: String(fd.get('focus') || '') }; g.groupLogs.push(entry); s.groupHistory.push({ ...entry, groupId: g.id, groupName: g.name, memberIds: [...(g.memberIds || [])] }); writeTrainingStore(s); renderTrainingView(); }
         function deleteRosterPlayer(pid) { const s = readTrainingStore(); s.players = s.players.filter(p => p.id !== pid); writeTrainingStore(s); renderTrainingView(); }
         function deleteTrainingGroup(gid) { const s = readTrainingStore(); s.groups = s.groups.filter(g => g.id !== gid); writeTrainingStore(s); renderTrainingView(); }
 
+        // --- ANALIZA MECZOWA ---
+        function computeDerivedMetrics(st) {
+            const progAcc = Number(st.prog_acc) || 0;
+            const progRecAcc = Number(st.prog_rec_acc) || 0;
+            const recMiss = Number(st.rec_miss) || 0;
+            const recAcc = Number(st.rec_acc) || 0;
+            const keyPass = Number(st.key_pass) || 0;
+            const recTotalAcc = progRecAcc + recAcc;
+            const recAttempts = recTotalAcc + recMiss;
+            const recAccPct = recAttempts > 0 ? Math.round((recTotalAcc / recAttempts) * 1000) / 10 : 0;
+            const progInRecAccPct = recTotalAcc > 0 ? Math.round((progRecAcc / recTotalAcc) * 1000) / 10 : 0;
+            return { progAcc, progRecAcc, recMiss, recAcc, keyPass, recTotalAcc, recAttempts, recAccPct, progInRecAccPct };
+        }
+
+        function computeMatchTeamTotals(match) {
+            const store = readTrainingStore();
+            const totals = emptyPlayerStats();
+            store.players.forEach(p => {
+                const ps = Object.assign(emptyPlayerStats(), (match.playerStats && match.playerStats[p.id]) || {});
+                Object.keys(totals).forEach(k => { if (k !== 'minutes') totals[k] += Number(ps[k]) || 0; });
+            });
+            Object.keys(totals).forEach(k => { if (k !== 'minutes') totals[k] += Number(match.teamStats && match.teamStats[k]) || 0; });
+            return totals;
+        }
+
+        function createNewMatch() {
+            const matches = ensureActiveMatch();
+            const m = ensureMatchStructure({
+                id: `m_${Date.now()}`,
+                date: todayISO(),
+                opponent: `Rywal ${matches.length + 1}`,
+                score: '',
+                venue: 'Dom',
+                note: '',
+                teamStats: emptyPlayerStats(),
+                playerStats: {},
+                events: []
+            });
+            matches.unshift(m);
+            activeMatchId = m.id;
+            writeMatches(matches);
+            renderAnalysisView(true);
+            showToast('Dodano nowy mecz');
+        }
+
+        function selectMatch(id) { activeMatchId = id; renderAnalysisView(true); }
+
+        function deleteActiveMatch() {
+            let matches = ensureActiveMatch();
+            if (matches.length <= 1) { showToast('Musi zostać min. 1 mecz'); return; }
+            matches = matches.filter(m => m.id !== activeMatchId);
+            activeMatchId = matches[0].id;
+            writeMatches(matches);
+            renderAnalysisView(true);
+            showToast('Usunięto mecz');
+        }
+
+        function updateActiveMatchMeta() {
+            const matches = ensureActiveMatch();
+            const m = matches.find(x => x.id === activeMatchId);
+            if (!m) return;
+            m.date = document.getElementById('matchDateInput').value || todayISO();
+            m.opponent = document.getElementById('matchOpponentInput').value.trim();
+            m.score = document.getElementById('matchScoreInput').value.trim();
+            m.venue = document.getElementById('matchVenueInput').value;
+            m.note = document.getElementById('matchNoteInput').value.trim();
+            writeMatches(matches);
+            renderMatchSelect(matches);
+        }
+
+        function renderMatchSelect(matches) {
+            const sel = document.getElementById('matchSelect');
+            sel.innerHTML = matches.map(m => `<option value="${m.id}" ${m.id === activeMatchId ? 'selected' : ''}>${escapeHtml(m.date || '')} — ${escapeHtml(m.opponent || 'Mecz')} ${m.score ? `(${escapeHtml(m.score)})` : ''}</option>`).join('');
+        }
+
+        function logMatchEvent(eventKey) {
+            const matches = ensureActiveMatch();
+            const m = matches.find(x => x.id === activeMatchId);
+            if (!m) return;
+            const store = readTrainingStore();
+            const minute = (document.getElementById('matchMinuteInput').value || '').trim();
+            const player = selectedLoggerPlayerId === 'TEAM' ? null : store.players.find(p => p.id === selectedLoggerPlayerId);
+
+            if (player) {
+                const ps = Object.assign(emptyPlayerStats(), m.playerStats[player.id] || {});
+                ps[eventKey] = (Number(ps[eventKey]) || 0) + 1;
+                m.playerStats[player.id] = ps;
+            } else {
+                m.teamStats[eventKey] = (Number(m.teamStats[eventKey]) || 0) + 1;
+            }
+
+            const ev = {
+                id: `ev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                playerId: player ? player.id : 'TEAM',
+                playerLabel: player ? `${player.number ? `#${player.number} ` : ''}${player.name}` : 'ZESPÓŁ',
+                eventKey,
+                minute,
+                ts: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+            };
+            m.events.unshift(ev);
+            writeMatches(matches);
+            renderAnalysisView(false);
+            showToast(`${ev.playerLabel}: ${EVENT_LABELS[eventKey]}`);
+        }
+
+        function decrementTeamStat(field) {
+            const matches = ensureActiveMatch();
+            const m = matches.find(x => x.id === activeMatchId);
+            if (!m) return;
+            m.teamStats[field] = Math.max(0, (Number(m.teamStats[field]) || 0) - 1);
+            writeMatches(matches);
+            renderAnalysisView(false);
+        }
+
+        function resetTeamUnassignedStats() {
+            const matches = ensureActiveMatch();
+            const m = matches.find(x => x.id === activeMatchId);
+            if (!m) return;
+            m.teamStats = emptyPlayerStats();
+            writeMatches(matches);
+            renderAnalysisView(false);
+            showToast('Wyzerowano wpis „ZESPÓŁ”');
+        }
+
+        function undoLastMatchEvent() {
+            const matches = ensureActiveMatch();
+            const m = matches.find(x => x.id === activeMatchId);
+            if (!m || !m.events.length) { showToast('Brak zdarzeń do cofnięcia'); return; }
+            const last = m.events.shift();
+            if (last.playerId === 'TEAM') {
+                m.teamStats[last.eventKey] = Math.max(0, (Number(m.teamStats[last.eventKey]) || 0) - 1);
+            } else if (m.playerStats[last.playerId]) {
+                m.playerStats[last.playerId][last.eventKey] = Math.max(0, (Number(m.playerStats[last.playerId][last.eventKey]) || 0) - 1);
+            }
+            writeMatches(matches);
+            renderAnalysisView(false);
+            showToast('Cofnięto ostatnie kliknięcie');
+        }
+
+        function setMatchPlayerStat(playerId, field, value) {
+            const matches = ensureActiveMatch();
+            const m = matches.find(x => x.id === activeMatchId);
+            if (!m) return;
+            const ps = Object.assign(emptyPlayerStats(), m.playerStats[playerId] || {});
+            ps[field] = Math.max(0, parseInt(value, 10) || 0);
+            m.playerStats[playerId] = ps;
+            writeMatches(matches);
+            renderAnalysisTeamAndTable(m);
+        }
+
+        function renderLoggerPlayersGrid() {
+            const store = readTrainingStore();
+            const grid = document.getElementById('loggerPlayersGrid');
+            grid.innerHTML = '';
+
+            const teamBtn = document.createElement('button');
+            teamBtn.type = 'button';
+            teamBtn.onclick = () => { selectedLoggerPlayerId = 'TEAM'; renderLoggerPlayersGrid(); };
+            teamBtn.className = `px-2.5 py-1.5 rounded-lg text-xs font-extrabold border ${selectedLoggerPlayerId === 'TEAM' ? 'bg-sky-500 text-slate-950 border-sky-300' : 'bg-slate-900 text-sky-300 border-slate-700'}`;
+            teamBtn.textContent = 'ZESPÓŁ';
+            grid.appendChild(teamBtn);
+
+            store.players.forEach(p => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => { selectedLoggerPlayerId = p.id; renderLoggerPlayersGrid(); };
+                const active = selectedLoggerPlayerId === p.id;
+                btn.className = `px-2.5 py-1.5 rounded-lg text-xs font-bold border ${active ? 'bg-emerald-500 text-slate-950 border-emerald-300' : 'bg-slate-900 text-slate-200 border-slate-700 hover:bg-slate-800'}`;
+                btn.textContent = `${p.number ? `#${p.number} ` : ''}${p.name}`;
+                grid.appendChild(btn);
+            });
+        }
+
+        function renderAnalysisView(syncMeta = true) {
+            const matches = ensureActiveMatch();
+            const m = matches.find(x => x.id === activeMatchId) || matches[0];
+            renderMatchSelect(matches);
+
+            if (syncMeta) {
+                document.getElementById('matchDateInput').value = m.date || todayISO();
+                document.getElementById('matchOpponentInput').value = m.opponent || '';
+                document.getElementById('matchScoreInput').value = m.score || '';
+                document.getElementById('matchVenueInput').value = m.venue || 'Dom';
+                document.getElementById('matchNoteInput').value = m.note || '';
+            }
+
+            renderLoggerPlayersGrid();
+
+            const feed = document.getElementById('matchEventFeed');
+            feed.innerHTML = m.events.slice(0, 12).map(ev => `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800"><span class="text-slate-200 font-semibold">${ev.minute ? `<span class="text-amber-300">${escapeHtml(ev.minute)}</span> ` : ''}${escapeHtml(ev.playerLabel)} → <span class="text-emerald-300">${escapeHtml(EVENT_LABELS[ev.eventKey] || ev.eventKey)}</span></span><span class="text-slate-500">${escapeHtml(ev.ts || '')}</span></div>`).join('') || '<div class="text-slate-500">Brak wpisów w tym meczu.</div>';
+
+            renderAnalysisTeamAndTable(m);
+        }
+
+        function renderAnalysisTeamAndTable(m) {
+            const totals = computeMatchTeamTotals(m);
+            const d = computeDerivedMetrics(totals);
+            const unassignedSum = ['prog_acc', 'prog_rec_acc', 'rec_miss', 'rec_acc', 'key_pass'].reduce((a, k) => a + (Number(m.teamStats[k]) || 0), 0);
+            document.getElementById('teamUnassignedBadge').textContent = `Nieprzypisane (ZESPÓŁ): ${unassignedSum}`;
+
+            const card = (label, val, color, field = null) => `
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-start justify-between gap-1">
+                    <div><div class="text-[10px] text-slate-400">${label}</div><div class="text-xl font-extrabold ${color}">${val}</div></div>
+                    ${field ? `<button onclick="decrementTeamStat('${field}')" title="Cofnij 1 z ZESPÓŁ" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] text-slate-300 hover:text-rose-300">−1</button>` : ''}
+                </div>`;
+
+            document.getElementById('matchTeamSummary').innerHTML =
+                card('1. Celne progresywne', d.progAcc, 'text-emerald-300', 'prog_acc') +
+                card('2. Prog. po przechwycie', d.progRecAcc, 'text-sky-300', 'prog_rec_acc') +
+                card('4. Celne po przechwycie', d.recAcc, 'text-amber-300', 'rec_acc') +
+                card('5. Kluczowe / okazje', d.keyPass, 'text-violet-300', 'key_pass') +
+                card('3. Niecelne po przech.', d.recMiss, 'text-rose-300', 'rec_miss') +
+                card('Celne po przech. razem', d.recTotalAcc, 'text-white') +
+                card('% celnych po przech.', `${d.recAccPct}%`, 'text-emerald-400') +
+                card('% prog. w celnych przech.', `${d.progInRecAccPct}%`, 'text-sky-400');
+
+            const store = readTrainingStore();
+            const onlyActive = document.getElementById('filterActivePlayers')?.checked;
+            const tbody = document.getElementById('matchPlayersTableBody');
+            if (!store.players.length) {
+                tbody.innerHTML = '<tr><td colspan="10" class="py-6 text-center text-slate-500">Dodaj zawodników w zakładce „Indywidualne i Grupy”, aby prowadzić arkusze indywidualne.</td></tr>';
+                return;
+            }
+            const visiblePlayers = store.players.filter(p => {
+                if (!onlyActive) return true;
+                const ps = Object.assign(emptyPlayerStats(), (m.playerStats && m.playerStats[p.id]) || {});
+                return (Number(ps.minutes) || 0) > 0 || ['prog_acc', 'prog_rec_acc', 'rec_miss', 'rec_acc', 'key_pass'].some(k => (Number(ps[k]) || 0) > 0);
+            });
+            tbody.innerHTML = visiblePlayers.map(p => {
+                const ps = Object.assign(emptyPlayerStats(), (m.playerStats && m.playerStats[p.id]) || {});
+                const pd = computeDerivedMetrics(ps);
+                const numInput = (field, val) => `<input type="number" min="0" value="${val}" onchange="setMatchPlayerStat('${p.id}','${field}',this.value)" class="w-12 px-1 py-1 rounded bg-slate-950 border border-slate-700 text-center text-xs text-white" />`;
+                return `<tr>
+                    <td class="py-2 px-1.5 font-bold text-white whitespace-nowrap">${escapeHtml(p.number ? `#${p.number} ` : '')}${escapeHtml(p.name)}</td>
+                    <td class="py-2 px-1.5 text-center">${numInput('minutes', ps.minutes)}</td>
+                    <td class="py-2 px-1.5 text-center">${numInput('prog_acc', ps.prog_acc)}</td>
+                    <td class="py-2 px-1.5 text-center">${numInput('prog_rec_acc', ps.prog_rec_acc)}</td>
+                    <td class="py-2 px-1.5 text-center">${numInput('rec_miss', ps.rec_miss)}</td>
+                    <td class="py-2 px-1.5 text-center">${numInput('rec_acc', ps.rec_acc)}</td>
+                    <td class="py-2 px-1.5 text-center">${numInput('key_pass', ps.key_pass)}</td>
+                    <td class="py-2 px-1.5 text-center font-extrabold text-emerald-300">${pd.recTotalAcc}</td>
+                    <td class="py-2 px-1.5 text-center font-bold text-sky-300">${pd.recAccPct}%</td>
+                    <td class="py-2 px-1.5 text-center font-bold text-amber-300">${pd.progInRecAccPct}%</td>
+                </tr>`;
+            }).join('') || '<tr><td colspan="10" class="py-5 text-center text-slate-500">Brak aktywnych zawodników w tym meczu.</td></tr>';
+        }
+
+        function exportMatchExcel() {
+            if (typeof XLSX === 'undefined') { showToast('Brak biblioteki XLSX'); return; }
+            const matches = ensureActiveMatch();
+            const m = matches.find(x => x.id === activeMatchId) || matches[0];
+            const store = readTrainingStore();
+            const totals = computeMatchTeamTotals(m);
+            const td = computeDerivedMetrics(totals);
+
+            const wb = XLSX.utils.book_new();
+
+            const teamSheet = XLSX.utils.json_to_sheet([{
+                Data: m.date, Rywal: m.opponent, Wynik: m.score, Miejsce: m.venue,
+                Prog_celne: td.progAcc, Prog_po_przechwycie: td.progRecAcc, Niecelne_po_przechwycie: td.recMiss,
+                Celne_po_przechwycie: td.recAcc, Kluczowe_okazje: td.keyPass,
+                Celne_po_przech_razem: { f: 'F2+I2' },
+                Pct_celne_po_przech: { f: 'IF((J2+G2)=0,0,ROUND((J2/(J2+G2))*100,1))' },
+                Pct_prog_w_celnych_przech: { f: 'IF(J2=0,0,ROUND((F2/J2)*100,1))' },
+                Notatka: m.note || ''
+            }]);
+            XLSX.utils.book_append_sheet(wb, teamSheet, 'Zespol');
+
+            const playerRows = store.players.map((p, idx) => {
+                const r = idx + 2;
+                const ps = Object.assign(emptyPlayerStats(), (m.playerStats && m.playerStats[p.id]) || {});
+                return {
+                    Nr: p.number || '', Zawodnik: p.name, Pozycja: p.position || '', Minuty: ps.minutes,
+                    Prog_celne: ps.prog_acc, Prog_po_przechwycie: ps.prog_rec_acc, Niecelne_po_przechwycie: ps.rec_miss,
+                    Celne_po_przechwycie: ps.rec_acc, Kluczowe_okazje: ps.key_pass,
+                    Celne_po_przech_razem: { f: `F${r}+H${r}` },
+                    Pct_celne_po_przech: { f: `IF((J${r}+G${r})=0,0,ROUND((J${r}/(J${r}+G${r}))*100,1))` },
+                    Pct_prog_w_celnych_przech: { f: `IF(J${r}=0,0,ROUND((F${r}/J${r})*100,1))` }
+                };
+            });
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(playerRows), 'Zawodnicy');
+
+            const eventRows = m.events.map(ev => ({
+                Minuta: ev.minute || '', Zawodnik: ev.playerLabel, Zdarzenie: EVENT_LABELS[ev.eventKey] || ev.eventKey, Czas_wpisu: ev.ts || ''
+            }));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(eventRows), 'Log_zdarzen');
+
+            const safeOpp = (m.opponent || 'mecz').replace(/[^a-zA-Z0-9_-]/g, '_');
+            XLSX.writeFile(wb, `analiza_${m.date || todayISO()}_${safeOpp}.xlsx`);
+        }
+
+        function exportAllMatchesExcel() {
+            if (typeof XLSX === 'undefined') { showToast('Brak biblioteki XLSX'); return; }
+            const matches = ensureActiveMatch();
+            const rows = matches.map(m => {
+                const totals = computeMatchTeamTotals(m);
+                const td = computeDerivedMetrics(totals);
+                return {
+                    Data: m.date, Rywal: m.opponent, Wynik: m.score, Miejsce: m.venue,
+                    Prog_celne: td.progAcc, Prog_po_przechwycie: td.progRecAcc, Niecelne_po_przechwycie: td.recMiss,
+                    Celne_po_przechwycie: td.recAcc, Kluczowe_okazje: td.keyPass, Celne_po_przech_razem: td.recTotalAcc,
+                    Pct_celne_po_przech: td.recAccPct, Pct_prog_w_celnych_przech: td.progInRecAccPct
+                };
+            });
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Mecze_trend');
+            XLSX.writeFile(wb, `analiza_trend_${todayISO()}.xlsx`);
+        }
+
+        // --- TABLICA TAKTYCZNA ---
         window.onload = function () {
             frames = [cloneState(state)];
             currentFrameIndex = 0;
             renderFramesUI();
             pushHistory();
-            updateNavBadge();
+            updateNavBadges();
             syncScaleLabels();
             setupPointerEvents();
             setupKeyboardShortcuts();
@@ -1053,7 +1555,7 @@
         function getPointerNormPos(e) {
             const rect = canvas.getBoundingClientRect();
             const px = (e.clientX - rect.left - panX) / viewZoom, py = (e.clientY - rect.top - panY) / viewZoom;
-            return { x: Math.max(0.01, Math.min(0.99, px / viewWidth)), y: Math.max(0.01, Math.min(0.99, py / viewHeight)), px, py, rawX: e.clientX - rect.left, rawY: e.clientY - rect.top };
+            return { x: Math.max(0.01, Math.min(0.99, px / viewWidth)), y: Math.max(0.01, Math.min(0.99, py / viewHeight)), px, py };
         }
         function findHitBall(px, py) { const r = getBallRadius(viewWidth, viewHeight) + 8; return [...state.balls].reverse().find(b => Math.hypot(b.x * viewWidth - px, b.y * viewHeight - py) <= r) || null; }
         function findHitPlayer(px, py) { const r = getPlayerRadius(viewWidth, viewHeight) + 5; return [...state.players].reverse().find(p => Math.hypot(p.x * viewWidth - px, p.y * viewHeight - py) <= r) || null; }
@@ -1195,8 +1697,8 @@
         function saveProjectToLibrary() { const name = document.getElementById('libSaveName').value.trim(); if (!name) return; saveCurrentFrame(); const items = readLibrary(); items.unshift({ id: Date.now(), name, folderId: document.getElementById('libSaveFolder').value || null, appMode, pitchMode, pitchTheme, playerScale, equipScale, frames: cloneState(frames), notesData: cloneState(notesData) }); writeLibrary(items); document.getElementById('libSaveName').value = ''; renderLibraryList(); showToast('Zapisano'); }
         function loadProjectFromLibrary(id) { const it = readLibrary().find(x => x.id === id); if (!it) return; appMode = it.appMode || 'match'; pitchMode = it.pitchMode || 'full'; pitchTheme = it.pitchTheme || 'white'; playerScale = it.playerScale || 1.0; equipScale = it.equipScale || 1.0; notesData = it.notesData ? cloneState(it.notesData) : { title: '', body: '', includeOnExport: false }; frames = it.frames ? cloneState(it.frames) : [cloneState(state)]; currentFrameIndex = 0; state = cloneState(frames[0]); resetZoom(); syncScaleLabels(); syncHeaderUI(); renderFramesUI(); resizeCanvas(); closeLibraryModal(); switchWorkspace('board'); }
         function deleteProjectFromLibrary(id) { writeLibrary(readLibrary().filter(x => x.id !== id)); renderLibraryList(); }
-        function exportLibraryJSON() { const blob = new Blob([JSON.stringify({ version: 3, libraryFolders: readLibraryFolders(), library: readLibrary(), training: readTrainingStore() }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob), a = document.createElement('a'); a.download = `pakiet_${todayISO()}.json`; a.href = url; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
-        function importLibraryJSON(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(String(r.result)); if (Array.isArray(d.libraryFolders)) writeLibraryFolders(d.libraryFolders); if (Array.isArray(d.library)) writeLibrary(d.library); if (d.training) writeTrainingStore(d.training); syncLibraryFolderSelects(); renderLibraryList(); updateNavBadge(); showToast('Zaimportowano'); } catch { showToast('Błędny plik .JSON'); } }; r.readAsText(f); e.target.value = ''; }
+        function exportLibraryJSON() { const blob = new Blob([JSON.stringify({ version: 4, libraryFolders: readLibraryFolders(), library: readLibrary(), training: readTrainingStore(), matches: readMatches() }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob), a = document.createElement('a'); a.download = `pakiet_${todayISO()}.json`; a.href = url; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+        function importLibraryJSON(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(String(r.result)); if (Array.isArray(d.libraryFolders)) writeLibraryFolders(d.libraryFolders); if (Array.isArray(d.library)) writeLibrary(d.library); if (d.training) writeTrainingStore(d.training); if (Array.isArray(d.matches)) writeMatches(d.matches); syncLibraryFolderSelects(); renderLibraryList(); updateNavBadges(); showToast('Zaimportowano'); } catch { showToast('Błędny plik .JSON'); } }; r.readAsText(f); e.target.value = ''; }
 
         function exportPNG() {
             const off = document.createElement('canvas'); off.width = Math.round(viewWidth * 2); off.height = Math.round(viewHeight * 2);
@@ -1207,9 +1709,13 @@
 
         function setupKeyboardShortcuts() {
             window.addEventListener('keydown', (e) => {
-                if (workspace !== 'board') return;
                 const tag = document.activeElement?.tagName;
-                if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+                const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+                if (workspace === 'analysis' && !isTyping) {
+                    if (EVENT_SHORTCUTS[e.code]) { e.preventDefault(); logMatchEvent(EVENT_SHORTCUTS[e.code]); return; }
+                    if (e.code === 'Backspace') { e.preventDefault(); undoLastMatchEvent(); return; }
+                }
+                if (workspace !== 'board' || isTyping) return;
                 if (e.code === 'Space') { spacePanActive = true; canvas.style.cursor = 'grab'; }
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
                 else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
