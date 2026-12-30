@@ -221,26 +221,17 @@
                 <span>⤢ Wyjdź z ekranu</span>
                 <span>ESC</span>
             </button>
-
-            <button onclick="setTool('pan')" class="w-full px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold text-[11px]">
-                ✋ Przesuń boisko
-            </button>
-
+            <button onclick="setTool('pan')" class="w-full px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold text-[11px]">✋ Przesuń boisko</button>
             <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
                 <button onclick="setAppMode('match')" class="py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-200 hover:bg-emerald-600 hover:text-white">Mecz</button>
                 <button onclick="setAppMode('drill')" class="py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-200 hover:bg-emerald-600 hover:text-white">Ćw.</button>
                 <button onclick="setAppMode('setpiece')" class="py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-200 hover:bg-emerald-600 hover:text-white">SFG</button>
             </div>
-
             <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
                 <button onclick="setPitchMode('full')" class="py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-200 hover:bg-emerald-600 hover:text-white">Całe</button>
                 <button onclick="setPitchMode('half')" class="py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-200 hover:bg-emerald-600 hover:text-white">Połowa</button>
             </div>
-
-            <button onclick="togglePitchTheme()" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 hover:bg-slate-700">
-                Kolor boiska
-            </button>
-
+            <button onclick="togglePitchTheme()" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 hover:bg-slate-700">Kolor boiska</button>
             <div class="flex items-center justify-between bg-slate-950 px-2 py-1 rounded-xl border border-slate-800 text-[10px]">
                 <span class="text-slate-400 font-bold">Pion</span>
                 <div class="flex items-center gap-1">
@@ -249,7 +240,6 @@
                     <button onclick="changePlayerScale(0.1)" class="w-5 h-5 rounded bg-slate-800 font-bold">+</button>
                 </div>
             </div>
-
             <div class="flex items-center justify-between bg-slate-950 px-2 py-1 rounded-xl border border-slate-800 text-[10px]">
                 <span class="text-amber-400 font-bold">Sprz</span>
                 <div class="flex items-center gap-1">
@@ -258,7 +248,6 @@
                     <button onclick="changeEquipScale(0.1)" class="w-5 h-5 rounded bg-slate-800 font-bold">+</button>
                 </div>
             </div>
-
             <div class="flex items-center justify-between bg-slate-950 px-2 py-1 rounded-xl border border-slate-800 text-[10px]">
                 <span class="text-emerald-400 font-bold">Zoom</span>
                 <div class="flex items-center gap-1">
@@ -267,13 +256,11 @@
                     <button onclick="changeZoom(0.25)" class="w-5 h-5 rounded bg-slate-800 font-bold">+</button>
                 </div>
             </div>
-
             <div class="grid grid-cols-3 gap-1">
                 <button onclick="undo()" class="py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold">↶</button>
                 <button onclick="redo()" class="py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold">↷</button>
                 <button onclick="openClearModal()" class="py-1.5 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[11px] font-bold">🗑</button>
             </div>
-
             <div class="grid grid-cols-3 gap-1">
                 <button onclick="openLibraryModal()" class="py-1.5 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 text-[10px] font-bold">Bibl.</button>
                 <button onclick="exportPDF()" class="py-1.5 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-bold">PDF</button>
@@ -283,131 +270,47 @@
 
         <div id="canvasWrapper" class="flex-1 min-h-0 min-w-0 flex items-center justify-center p-2 sm:p-4 bg-slate-950 relative overflow-hidden">
             <canvas id="pitchCanvas" class="rounded-xl shadow-2xl border border-slate-800/80"></canvas>
-
             <div id="toolHint" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-slate-900/85 border border-slate-700/80 text-[11px] font-medium text-slate-300 backdrop-blur-sm shadow-lg whitespace-nowrap">
                 Przesuwaj pionki • 2× kliknij numer lub tekst, aby zmienić
             </div>
-
             <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-slate-900/90 border border-slate-700/80 backdrop-blur-sm px-2 py-1.5 rounded-xl shadow-xl z-10 max-w-[95%] overflow-x-auto no-scrollbar">
                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-1 hidden sm:inline">Klatki:</span>
                 <div id="framesList" class="flex items-center gap-1"></div>
-                <button onclick="addFrame()" title="Dodaj nową klatkę (kopiuje aktualny układ)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold shrink-0">+ Klatka</button>
-                <button onclick="togglePlayAnimation()" id="btnPlayAnim" title="Odtwórz płynną animację między klatkami" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-500/40 text-sky-300 text-[11px] font-bold shrink-0 flex items-center gap-1">▶ Odtwórz</button>
-                <button onclick="exportVideo()" id="btnExportVideo" title="Zapisz prezentację ruchu jako wideo (.mp4 / .webm)" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 text-[11px] font-bold shrink-0">⏺ Wideo</button>
-                <button onclick="openNotesModal()" id="btnNotes" title="Dodatkowa strona z notatkami i opisem ćwiczenia" class="px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/35 border border-violet-500/40 text-violet-300 text-[11px] font-bold shrink-0">📝 Notatki</button>
-                <button onclick="deleteCurrentFrame()" id="btnDelFrame" title="Usuń bieżącą klatkę" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/25 border border-slate-700 text-rose-400 text-[11px] font-bold shrink-0 disabled:opacity-30 disabled:pointer-events-none">×</button>
+                <button onclick="addFrame()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold shrink-0">+ Klatka</button>
+                <button onclick="togglePlayAnimation()" id="btnPlayAnim" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-500/40 text-sky-300 text-[11px] font-bold shrink-0 flex items-center gap-1">▶ Odtwórz</button>
+                <button onclick="exportVideo()" id="btnExportVideo" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 text-[11px] font-bold shrink-0">⏺ Wideo</button>
+                <button onclick="openNotesModal()" id="btnNotes" class="px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/35 border border-violet-500/40 text-violet-300 text-[11px] font-bold shrink-0">📝 Notatki</button>
+                <button onclick="deleteCurrentFrame()" id="btnDelFrame" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/25 border border-slate-700 text-rose-400 text-[11px] font-bold shrink-0 disabled:opacity-30 disabled:pointer-events-none">×</button>
             </div>
         </div>
 
         <aside class="shrink-0 bg-slate-900 border-t md:border-t-0 md:border-l border-slate-800 p-2 md:p-3 flex md:flex-col items-center gap-2 overflow-x-auto md:overflow-y-auto no-scrollbar z-20 md:w-24">
-            <button data-tool="select" onclick="setTool('select')" class="tool-btn active shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
-                </svg>
-                <span class="text-[10px] font-semibold leading-none">Ruch</span>
-            </button>
-
-            <button data-tool="pan" onclick="setTool('pan')" title="Przesuwanie powiększonego boiska (lub Spacja / środkowy przycisk myszy)" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-sky-200">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M5 9l-3 3 3 3"/><path d="M9 5l3-3 3 3"/><path d="M15 19l-3 3-3-3"/><path d="M19 9l3 3-3 3"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/>
-                </svg>
-                <span class="text-[10px] font-semibold leading-none">Przesuń</span>
-            </button>
-
-            <button data-tool="text" onclick="setTool('text')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>
-                </svg>
-                <span class="text-[10px] font-semibold leading-none">Tekst</span>
-            </button>
-
-            <div class="w-px h-10 md:w-full md:h-px bg-slate-800 shrink-0"></div>
-
-            <button data-tool="teamA" onclick="setTool('teamA')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
-                <div class="w-6 h-6 rounded-full bg-yellow-400 border-2 border-blue-950 flex items-center justify-center text-[11px] font-extrabold text-blue-950 shadow">A</div>
-                <span class="text-[10px] font-semibold leading-none">Dr. A</span>
-            </button>
-
-            <button data-tool="teamB" onclick="setTool('teamB')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
-                <div class="w-6 h-6 rounded-full bg-red-600 border-2 border-white flex items-center justify-center text-[11px] font-extrabold text-white shadow">B</div>
-                <span class="text-[10px] font-semibold leading-none">Dr. B</span>
-            </button>
-
-            <button data-tool="ball" onclick="setTool('ball')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
-                <svg class="w-6 h-6" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
-                    <polygon points="12,7 16,10 14.5,14.5 9.5,14.5 8,10" fill="#0f172a"/>
-                </svg>
-                <span class="text-[10px] font-semibold leading-none">Piłka</span>
-            </button>
-
+            <button data-tool="select" onclick="setTool('select')" class="tool-btn active shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200"><span class="text-[10px] font-semibold">Ruch</span></button>
+            <button data-tool="pan" onclick="setTool('pan')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-sky-200"><span class="text-[10px] font-semibold">Przesuń</span></button>
+            <button data-tool="text" onclick="setTool('text')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200"><span class="text-[10px] font-semibold">Tekst</span></button>
+            <button data-tool="teamA" onclick="setTool('teamA')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200"><span class="text-[10px] font-semibold">Dr. A</span></button>
+            <button data-tool="teamB" onclick="setTool('teamB')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200"><span class="text-[10px] font-semibold">Dr. B</span></button>
+            <button data-tool="ball" onclick="setTool('ball')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200"><span class="text-[10px] font-semibold">Piłka</span></button>
             <div data-mode-group="drill" class="hidden flex md:flex-col items-center gap-2 shrink-0">
-                <div class="w-px h-10 md:w-full md:h-px bg-slate-800 shrink-0"></div>
-                <button data-tool="markerX" onclick="setTool('markerX')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
-                    <span class="text-[10px] font-semibold leading-none">Gracz X</span>
-                </button>
-                <button data-tool="cone" onclick="setTool('cone')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24"><polygon points="12,3 5,19 19,19" fill="#f97316" stroke="#0f172a" stroke-width="1.6"/></svg>
-                    <span class="text-[10px] font-semibold leading-none">Pachołek</span>
-                </button>
-                <button data-tool="pole" onclick="setTool('pole')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24"><line x1="12" y1="3" x2="12" y2="19" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/></svg>
-                    <span class="text-[10px] font-semibold leading-none">Tyczka</span>
-                </button>
-                <button data-tool="goal" onclick="setTool('goal')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="11" rx="1"/></svg>
-                    <span class="text-[10px] font-semibold leading-none">Bramka</span>
-                </button>
-                <button data-tool="rect" onclick="setTool('rect')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 2"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>
-                    <span class="text-[10px] font-semibold leading-none">Kwadrat</span>
-                </button>
-                <button data-tool="circle" onclick="setTool('circle')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 2"><circle cx="12" cy="12" r="8"/></svg>
-                    <span class="text-[10px] font-semibold leading-none">Kółko</span>
-                </button>
+                <button data-tool="markerX" onclick="setTool('markerX')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200"><span class="text-[10px] font-semibold">Gracz X</span></button>
+                <button data-tool="cone" onclick="setTool('cone')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200"><span class="text-[10px] font-semibold">Pachołek</span></button>
+                <button data-tool="pole" onclick="setTool('pole')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200"><span class="text-[10px] font-semibold">Tyczka</span></button>
+                <button data-tool="goal" onclick="setTool('goal')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200"><span class="text-[10px] font-semibold">Bramka</span></button>
+                <button data-tool="rect" onclick="setTool('rect')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200"><span class="text-[10px] font-semibold">Kwadrat</span></button>
+                <button data-tool="circle" onclick="setTool('circle')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200"><span class="text-[10px] font-semibold">Kółko</span></button>
             </div>
-
-            <div class="w-px h-10 md:w-full md:h-px bg-slate-800 shrink-0"></div>
-
-            <button data-tool="pass" onclick="setTool('pass')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="4" y1="20" x2="19" y2="5"/><polyline points="11 5 19 5 19 13"/></svg>
-                <span class="text-[10px] font-semibold leading-none">Podanie</span>
-            </button>
-
-            <button data-tool="run" onclick="setTool('run')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="4" y1="20" x2="18" y2="6" stroke-dasharray="3.5 3.5"/><polyline points="11 5 19 5 19 13"/></svg>
-                <span class="text-[10px] font-semibold leading-none">Bieg</span>
-            </button>
-
-            <button data-tool="curve" onclick="setTool('curve')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 19 Q 6 6, 19 6" stroke-dasharray="3.5 3"/><polyline points="13 3 19 6 14 10"/></svg>
-                <span class="text-[10px] font-semibold leading-none">Łuk</span>
-            </button>
-
-            <button id="btnCurveDir" onclick="toggleCurveDirection()" title="Zmień stronę i siłę wygięcia łuku" class="tool-btn shrink-0 w-16 md:w-full py-1.5 px-1 rounded-lg bg-slate-950 border border-slate-700 flex items-center justify-center gap-1 text-[10px] font-bold text-emerald-400 hover:bg-slate-800">
-                <span id="curveDirLabel">Łuk ↷</span>
-            </button>
-
-            <button data-tool="draw" onclick="setTool('draw')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                <span class="text-[10px] font-semibold leading-none">Pisak</span>
-            </button>
-
+            <button data-tool="pass" onclick="setTool('pass')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200"><span class="text-[10px] font-semibold">Podanie</span></button>
+            <button data-tool="run" onclick="setTool('run')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200"><span class="text-[10px] font-semibold">Bieg</span></button>
+            <button data-tool="curve" onclick="setTool('curve')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200"><span class="text-[10px] font-semibold">Łuk</span></button>
+            <button id="btnCurveDir" onclick="toggleCurveDirection()" class="tool-btn shrink-0 w-16 md:w-full py-1.5 px-1 rounded-lg bg-slate-950 border border-slate-700 flex items-center justify-center gap-1 text-[10px] font-bold text-emerald-400 hover:bg-slate-800"><span id="curveDirLabel">Łuk ↷</span></button>
+            <button data-tool="draw" onclick="setTool('draw')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-slate-200"><span class="text-[10px] font-semibold">Pisak</span></button>
             <div class="flex md:grid md:grid-cols-2 gap-1.5 px-1 shrink-0 items-center justify-center">
                 <button onclick="setStrokeColor('#0f172a')" data-color="#0f172a" class="color-dot w-6 h-6 rounded-full bg-slate-900 border-2 border-emerald-400 ring-2 ring-emerald-400/50 transition-transform"></button>
                 <button onclick="setStrokeColor('#ffffff')" data-color="#ffffff" class="color-dot w-6 h-6 rounded-full bg-white border-2 border-slate-900 transition-transform"></button>
                 <button onclick="setStrokeColor('#ef4444')" data-color="#ef4444" class="color-dot w-6 h-6 rounded-full bg-red-500 border-2 border-slate-900 transition-transform"></button>
                 <button onclick="setStrokeColor('#2563eb')" data-color="#2563eb" class="color-dot w-6 h-6 rounded-full bg-blue-600 border-2 border-slate-900 transition-transform"></button>
             </div>
-
-            <div class="w-px h-10 md:w-full md:h-px bg-slate-800 shrink-0"></div>
-
-            <button data-tool="erase" onclick="setTool('erase')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-rose-300">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l10-10c.6-.6 1.5-.6 2.1 0l6 6c.6.6.6 1.5 0 2.1L13 20"/><path d="M6 11l7 7"/></svg>
-                <span class="text-[10px] font-semibold leading-none">Gumka</span>
-            </button>
+            <button data-tool="erase" onclick="setTool('erase')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-rose-300"><span class="text-[10px] font-semibold">Gumka</span></button>
         </aside>
     </main>
 
@@ -443,7 +346,7 @@
         </div>
     </section>
 
-    <!-- WIDOK 3: Analiza meczowa (Logger + Arkusze + Mecze + Eksport .xlsx) -->
+    <!-- WIDOK 3: Analiza meczowa -->
     <section id="analysisWorkspace" class="hidden flex-1 min-h-0 overflow-y-auto bg-slate-950 p-3 sm:p-4">
         <div class="max-w-7xl mx-auto space-y-4">
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
@@ -475,48 +378,46 @@
                 <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div>
-                            <h3 class="text-sm font-extrabold text-white">Logger (z nagrania)</h3>
-                            <div class="text-[10px] text-slate-400">Skróty: 1–5 zdarzenie, Backspace cofnij</div>
+                            <h3 class="text-sm font-extrabold text-white">Logger (komendy A–G + nr)</h3>
+                            <div class="text-[10px] text-slate-400">A=1. Prog | S=2. Prog. przech. | D=3. Niecel. przech. | F=4. Cel. przech. | G=5. Klucz. | 0=ZESPÓŁ</div>
                         </div>
-                        <div class="flex items-center gap-1.5">
-                            <input id="matchMinuteInput" type="text" placeholder="Min (np. 34')" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
-                            <button onclick="undoLastMatchEvent()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold">↶ Cofnij</button>
-                        </div>
+                        <button onclick="undoLastMatchEvent()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold shrink-0">↶ Cofnij</button>
+                    </div>
+
+                    <form onsubmit="submitCommandInput(event)" class="flex gap-2">
+                        <input id="matchCommandInput" oninput="previewCommandInput()" onkeydown="handleCommandKeyDown(event)" type="text" autocomplete="off" placeholder="Np. A1, a15, D0 lub 0..." class="flex-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-emerald-500/50 text-sm font-extrabold uppercase tracking-wider text-white focus:outline-none focus:border-emerald-400" />
+                        <input id="matchMinuteInput" type="text" placeholder="Min" class="w-20 px-2.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+                        <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shrink-0">OK</button>
+                    </form>
+                    <div id="commandPreview" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">
+                        Wpisz komendę, np. <span class="font-bold text-emerald-300">A1</span> (1. Prog. celne, #1) lub <span class="font-bold text-sky-300">D0</span> (3. Niecelne po przechwycie, ZESPÓŁ).
                     </div>
 
                     <div>
-                        <div class="text-[11px] font-bold text-slate-400 mb-1.5">1. Wybierz zawodnika (lub ZESPÓŁ):</div>
-                        <div id="loggerPlayersGrid" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1 bg-slate-950 rounded-xl border border-slate-800"></div>
+                        <div class="text-[11px] font-bold text-slate-400 mb-1.5">Opcjonalny wybór kliknięciem (do przycisków):</div>
+                        <div id="loggerPlayersGrid" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-1 bg-slate-950 rounded-xl border border-slate-800"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button onclick="logMatchEvent('prog_acc')" class="p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-left">
+                            <div class="text-xs font-extrabold text-emerald-300">[A] 1. Celne progresywne</div>
+                        </button>
+                        <button onclick="logMatchEvent('prog_rec_acc')" class="p-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-left">
+                            <div class="text-xs font-extrabold text-sky-300">[S] 2. Prog. po przechwycie</div>
+                        </button>
+                        <button onclick="logMatchEvent('rec_miss')" class="p-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-left">
+                            <div class="text-xs font-extrabold text-rose-300">[D] 3. Niecelne po przechwycie</div>
+                        </button>
+                        <button onclick="logMatchEvent('rec_acc')" class="p-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-left">
+                            <div class="text-xs font-extrabold text-amber-300">[F] 4. Celne po przechwycie</div>
+                        </button>
+                        <button onclick="logMatchEvent('key_pass')" class="sm:col-span-2 p-2.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/40 text-left">
+                            <div class="text-xs font-extrabold text-violet-300">[G] 5. Kluczowe podanie / stworzenie okazji</div>
+                        </button>
                     </div>
 
                     <div>
-                        <div class="text-[11px] font-bold text-slate-400 mb-1.5">2. Kliknij zdarzenie (2 i 4 liczone oddzielnie):</div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <button onclick="logMatchEvent('prog_acc')" class="p-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-left">
-                                <div class="text-xs font-extrabold text-emerald-300">1. Celne progresywne</div>
-                                <div class="text-[10px] text-slate-400">Podanie łamiące linie</div>
-                            </button>
-                            <button onclick="logMatchEvent('prog_rec_acc')" class="p-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-left">
-                                <div class="text-xs font-extrabold text-sky-300">2. Prog. po przechwycie</div>
-                                <div class="text-[10px] text-slate-400">Osobny licznik + do sumy</div>
-                            </button>
-                            <button onclick="logMatchEvent('rec_miss')" class="p-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-left">
-                                <div class="text-xs font-extrabold text-rose-300">3. Niecelne po przechwycie</div>
-                                <div class="text-[10px] text-slate-400">Wchodzi do mianownika %</div>
-                            </button>
-                            <button onclick="logMatchEvent('rec_acc')" class="p-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-left">
-                                <div class="text-xs font-extrabold text-amber-300">4. Celne po przechwycie</div>
-                                <div class="text-[10px] text-slate-400">Osobny licznik + do sumy</div>
-                            </button>
-                            <button onclick="logMatchEvent('key_pass')" class="sm:col-span-2 p-3 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/40 text-left">
-                                <div class="text-xs font-extrabold text-violet-300">5. Kluczowe podanie / stworzenie okazji</div>
-                                <div class="text-[10px] text-slate-400">Ostatnia piłka otwierająca / zagrożenie</div>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="text-[11px] font-bold text-slate-400 mb-1">Ostatnie kliknięcia:</div>
+                        <div class="text-[11px] font-bold text-slate-400 mb-1">Ostatnie wpisane komendy:</div>
                         <div id="matchEventFeed" class="space-y-1 max-h-32 overflow-y-auto text-[11px]"></div>
                     </div>
                 </div>
@@ -537,7 +438,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                             <h3 class="text-sm font-extrabold text-white">Arkusz zawodników</h3>
                             <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
-                                <input id="filterActivePlayers" type="checkbox" onchange="renderAnalysisView()" class="accent-emerald-500" />
+                                <input id="filterActivePlayers" type="checkbox" onchange="renderAnalysisView(false)" class="accent-emerald-500" />
                                 <span>Tylko aktywni (&gt;0 min lub akcji)</span>
                             </label>
                         </div>
@@ -547,11 +448,11 @@
                                     <tr class="border-b border-slate-800 text-[10px] uppercase text-slate-400">
                                         <th class="py-2 px-1.5">Zawodnik</th>
                                         <th class="py-2 px-1.5 text-center">Min</th>
-                                        <th class="py-2 px-1.5 text-center" title="1. Celne progresywne">1. Prog</th>
-                                        <th class="py-2 px-1.5 text-center" title="2. Prog. po przechwycie">2. Przech. Prog</th>
-                                        <th class="py-2 px-1.5 text-center" title="3. Niecelne po przechwycie">3. Przech. Niec.</th>
-                                        <th class="py-2 px-1.5 text-center" title="4. Celne po przechwycie">4. Przech. Cel.</th>
-                                        <th class="py-2 px-1.5 text-center" title="5. Kluczowe / okazja">5. Klucz.</th>
+                                        <th class="py-2 px-1.5 text-center">1. Prog (A)</th>
+                                        <th class="py-2 px-1.5 text-center">2. Przech. Prog (S)</th>
+                                        <th class="py-2 px-1.5 text-center">3. Przech. Niec. (D)</th>
+                                        <th class="py-2 px-1.5 text-center">4. Przech. Cel. (F)</th>
+                                        <th class="py-2 px-1.5 text-center">5. Klucz. (G)</th>
                                         <th class="py-2 px-1.5 text-center text-emerald-300">Celne przech.</th>
                                         <th class="py-2 px-1.5 text-center text-sky-300">% Cel. przech.</th>
                                         <th class="py-2 px-1.5 text-center text-amber-300">% Prog/Cel.</th>
@@ -753,17 +654,12 @@
             rec_acc: '4. Celne po przechwycie',
             key_pass: '5. Kluczowe / okazja'
         };
-        const EVENT_SHORTCUTS = {
-            Digit1: 'prog_acc',
-            Digit2: 'prog_rec_acc',
-            Digit3: 'rec_miss',
-            Digit4: 'rec_acc',
-            Digit5: 'key_pass',
-            Numpad1: 'prog_acc',
-            Numpad2: 'prog_rec_acc',
-            Numpad3: 'rec_miss',
-            Numpad4: 'rec_acc',
-            Numpad5: 'key_pass'
+        const LETTER_TO_EVENT = {
+            A: 'prog_acc',
+            S: 'prog_rec_acc',
+            D: 'rec_miss',
+            F: 'rec_acc',
+            G: 'key_pass'
         };
 
         function safeStorageGet(key, fallback) {
@@ -787,15 +683,10 @@
         }
         function writeTrainingStore(store) { safeStorageSet(TRAINING_KEY, store); updateNavBadges(); }
 
-        function readMatches() {
-            const m = safeStorageGet(MATCHES_KEY, []);
-            return Array.isArray(m) ? m : [];
-        }
+        function readMatches() { const m = safeStorageGet(MATCHES_KEY, []); return Array.isArray(m) ? m : []; }
         function writeMatches(matches) { safeStorageSet(MATCHES_KEY, matches); updateNavBadges(); }
 
-        function emptyPlayerStats() {
-            return { minutes: 0, prog_acc: 0, prog_rec_acc: 0, rec_miss: 0, rec_acc: 0, key_pass: 0 };
-        }
+        function emptyPlayerStats() { return { minutes: 0, prog_acc: 0, prog_rec_acc: 0, rec_miss: 0, rec_acc: 0, key_pass: 0 }; }
         function ensureMatchStructure(match) {
             match.teamStats = Object.assign(emptyPlayerStats(), match.teamStats || {});
             match.playerStats = match.playerStats && typeof match.playerStats === 'object' ? match.playerStats : {};
@@ -805,17 +696,7 @@
         function ensureActiveMatch() {
             let matches = readMatches().map(ensureMatchStructure);
             if (!matches.length) {
-                const m = ensureMatchStructure({
-                    id: `m_${Date.now()}`,
-                    date: todayISO(),
-                    opponent: 'Rywal 1',
-                    score: '',
-                    venue: 'Dom',
-                    note: '',
-                    teamStats: emptyPlayerStats(),
-                    playerStats: {},
-                    events: []
-                });
+                const m = ensureMatchStructure({ id: `m_${Date.now()}`, date: todayISO(), opponent: 'Rywal 1', score: '', venue: 'Dom', note: '', teamStats: emptyPlayerStats(), playerStats: {}, events: [] });
                 matches = [m];
                 writeMatches(matches);
             }
@@ -843,10 +724,8 @@
         }
         function latestDate(logs = []) { return logs.length ? (logs.map(l => l.date).filter(Boolean).sort().pop() || null) : null; }
         function updateNavBadges() {
-            const s = readTrainingStore();
-            const m = readMatches();
-            const pEl = document.getElementById('navPlayersBadge');
-            const mEl = document.getElementById('navMatchesBadge');
+            const s = readTrainingStore(), m = readMatches();
+            const pEl = document.getElementById('navPlayersBadge'), mEl = document.getElementById('navMatchesBadge');
             if (pEl) pEl.textContent = `${s.players.length} / ${s.groups.length} gr.`;
             if (mEl) mEl.textContent = `${m.length} m.`;
         }
@@ -884,9 +763,7 @@
 
         function switchWorkspace(target) {
             workspace = target;
-            const isBoard = target === 'board';
-            const isTraining = target === 'training';
-            const isAnalysis = target === 'analysis';
+            const isBoard = target === 'board', isTraining = target === 'training', isAnalysis = target === 'analysis';
             document.getElementById('boardWorkspace').classList.toggle('hidden', !isBoard);
             document.getElementById('trainingWorkspace').classList.toggle('hidden', !isTraining);
             document.getElementById('analysisWorkspace').classList.toggle('hidden', !isAnalysis);
@@ -894,7 +771,6 @@
 
             const labels = { board: 'Tablica', training: 'Indyw. / Grupy', analysis: 'Analiza' };
             document.getElementById('navActiveLabel').textContent = labels[target] || 'Tablica';
-
             document.getElementById('navBtnBoard').className = `w-full text-left px-3.5 py-3 rounded-xl border font-bold text-sm flex items-center justify-between ${isBoard ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200' : 'bg-slate-800/80 border-slate-700 text-slate-200 hover:bg-slate-800'}`;
             document.getElementById('navBtnTraining').className = `w-full text-left px-3.5 py-3 rounded-xl border font-bold text-sm flex items-center justify-between ${isTraining ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200' : 'bg-slate-800/80 border-slate-700 text-slate-200 hover:bg-slate-800'}`;
             document.getElementById('navBtnAnalysis').className = `w-full text-left px-3.5 py-3 rounded-xl border font-bold text-sm flex items-center justify-between ${isAnalysis ? 'bg-sky-500/20 border-sky-500/40 text-sky-200' : 'bg-slate-800/80 border-slate-700 text-slate-200 hover:bg-slate-800'}`;
@@ -902,7 +778,10 @@
             closeNavDrawer();
             if (isBoard) requestAnimationFrame(() => resizeCanvas());
             else if (isTraining) renderTrainingView();
-            else if (isAnalysis) renderAnalysisView(true);
+            else if (isAnalysis) {
+                renderAnalysisView(true);
+                setTimeout(() => document.getElementById('matchCommandInput')?.focus(), 50);
+            }
         }
 
         // --- TRENING ---
@@ -972,23 +851,79 @@
         function deleteRosterPlayer(pid) { const s = readTrainingStore(); s.players = s.players.filter(p => p.id !== pid); writeTrainingStore(s); renderTrainingView(); }
         function deleteTrainingGroup(gid) { const s = readTrainingStore(); s.groups = s.groups.filter(g => g.id !== gid); writeTrainingStore(s); renderTrainingView(); }
 
-        // --- ANALIZA MECZOWA ---
+        // --- ANALIZA MECZOWA (KOMENDY A-G + NR) ---
+        function parseMatchCommand(raw) {
+            const clean = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+            if (!clean) return { ok: false, reason: 'empty' };
+            const match = clean.match(/^([ASDFG])(\d+)$/);
+            if (!match) return { ok: false, reason: 'format', message: 'Użyj formatu: A1, a15, D0 (litery A, S, D, F, G + numer).' };
+            const letter = match[1];
+            const num = match[2];
+            const eventKey = LETTER_TO_EVENT[letter];
+            if (num === '0') {
+                return { ok: true, letter, num: '0', eventKey, player: null, playerId: 'TEAM', playerLabel: 'ZESPÓŁ' };
+            }
+            const store = readTrainingStore();
+            const player = store.players.find(p => String(p.number || '').trim().toUpperCase() === num);
+            if (!player) {
+                return { ok: false, reason: 'player_not_found', message: `Brak zawodnika z numerem #${num} w kadrze.` };
+            }
+            return { ok: true, letter, num, eventKey, player, playerId: player.id, playerLabel: `#${player.number} ${player.name}` };
+        }
+
+        function previewCommandInput() {
+            const val = document.getElementById('matchCommandInput')?.value || '';
+            const prev = document.getElementById('commandPreview');
+            if (!prev) return;
+            if (!val.trim()) {
+                prev.className = 'text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300';
+                prev.innerHTML = 'Wpisz komendę, np. <span class="font-bold text-emerald-300">A1</span> (1. Prog. celne, #1) lub <span class="font-bold text-sky-300">D0</span> (3. Niecelne po przechwycie, ZESPÓŁ).';
+                return;
+            }
+            const res = parseMatchCommand(val);
+            if (!res.ok) {
+                prev.className = 'text-[11px] px-2.5 py-1.5 rounded-lg bg-rose-950/50 border border-rose-500/40 text-rose-300';
+                prev.textContent = res.message;
+                return;
+            }
+            prev.className = 'text-[11px] px-2.5 py-1.5 rounded-lg bg-emerald-950/40 border border-emerald-500/40 text-emerald-200';
+            prev.textContent = `Gotowe: ${res.playerLabel} → ${EVENT_LABELS[res.eventKey]} (Enter, aby zapisać)`;
+        }
+
+        function handleCommandKeyDown(e) {
+            const inp = e.target;
+            if (e.key === 'Backspace' && inp.value === '') {
+                e.preventDefault();
+                undoLastMatchEvent();
+            }
+        }
+
+        function submitCommandInput(e) {
+            e.preventDefault();
+            const inp = document.getElementById('matchCommandInput');
+            const res = parseMatchCommand(inp.value);
+            if (!res.ok) {
+                if (res.message) showToast(res.message);
+                return;
+            }
+            selectedLoggerPlayerId = res.playerId;
+            logMatchEvent(res.eventKey, res.player);
+            inp.value = '';
+            previewCommandInput();
+        }
+
         function computeDerivedMetrics(st) {
-            const progAcc = Number(st.prog_acc) || 0;
-            const progRecAcc = Number(st.prog_rec_acc) || 0;
-            const recMiss = Number(st.rec_miss) || 0;
-            const recAcc = Number(st.rec_acc) || 0;
-            const keyPass = Number(st.key_pass) || 0;
-            const recTotalAcc = progRecAcc + recAcc;
-            const recAttempts = recTotalAcc + recMiss;
-            const recAccPct = recAttempts > 0 ? Math.round((recTotalAcc / recAttempts) * 1000) / 10 : 0;
-            const progInRecAccPct = recTotalAcc > 0 ? Math.round((progRecAcc / recTotalAcc) * 1000) / 10 : 0;
-            return { progAcc, progRecAcc, recMiss, recAcc, keyPass, recTotalAcc, recAttempts, recAccPct, progInRecAccPct };
+            const progAcc = Number(st.prog_acc) || 0, progRecAcc = Number(st.prog_rec_acc) || 0, recMiss = Number(st.rec_miss) || 0, recAcc = Number(st.rec_acc) || 0, keyPass = Number(st.key_pass) || 0;
+            const recTotalAcc = progRecAcc + recAcc, recAttempts = recTotalAcc + recMiss;
+            return {
+                progAcc, progRecAcc, recMiss, recAcc, keyPass, recTotalAcc, recAttempts,
+                recAccPct: recAttempts > 0 ? Math.round((recTotalAcc / recAttempts) * 1000) / 10 : 0,
+                progInRecAccPct: recTotalAcc > 0 ? Math.round((progRecAcc / recTotalAcc) * 1000) / 10 : 0
+            };
         }
 
         function computeMatchTeamTotals(match) {
-            const store = readTrainingStore();
-            const totals = emptyPlayerStats();
+            const store = readTrainingStore(), totals = emptyPlayerStats();
             store.players.forEach(p => {
                 const ps = Object.assign(emptyPlayerStats(), (match.playerStats && match.playerStats[p.id]) || {});
                 Object.keys(totals).forEach(k => { if (k !== 'minutes') totals[k] += Number(ps[k]) || 0; });
@@ -999,61 +934,33 @@
 
         function createNewMatch() {
             const matches = ensureActiveMatch();
-            const m = ensureMatchStructure({
-                id: `m_${Date.now()}`,
-                date: todayISO(),
-                opponent: `Rywal ${matches.length + 1}`,
-                score: '',
-                venue: 'Dom',
-                note: '',
-                teamStats: emptyPlayerStats(),
-                playerStats: {},
-                events: []
-            });
-            matches.unshift(m);
-            activeMatchId = m.id;
-            writeMatches(matches);
-            renderAnalysisView(true);
-            showToast('Dodano nowy mecz');
+            const m = ensureMatchStructure({ id: `m_${Date.now()}`, date: todayISO(), opponent: `Rywal ${matches.length + 1}`, score: '', venue: 'Dom', note: '', teamStats: emptyPlayerStats(), playerStats: {}, events: [] });
+            matches.unshift(m); activeMatchId = m.id; writeMatches(matches); renderAnalysisView(true); showToast('Dodano nowy mecz');
         }
-
         function selectMatch(id) { activeMatchId = id; renderAnalysisView(true); }
-
         function deleteActiveMatch() {
             let matches = ensureActiveMatch();
             if (matches.length <= 1) { showToast('Musi zostać min. 1 mecz'); return; }
-            matches = matches.filter(m => m.id !== activeMatchId);
-            activeMatchId = matches[0].id;
-            writeMatches(matches);
-            renderAnalysisView(true);
-            showToast('Usunięto mecz');
+            matches = matches.filter(m => m.id !== activeMatchId); activeMatchId = matches[0].id; writeMatches(matches); renderAnalysisView(true); showToast('Usunięto mecz');
         }
-
         function updateActiveMatchMeta() {
-            const matches = ensureActiveMatch();
-            const m = matches.find(x => x.id === activeMatchId);
-            if (!m) return;
+            const matches = ensureActiveMatch(), m = matches.find(x => x.id === activeMatchId); if (!m) return;
             m.date = document.getElementById('matchDateInput').value || todayISO();
             m.opponent = document.getElementById('matchOpponentInput').value.trim();
             m.score = document.getElementById('matchScoreInput').value.trim();
             m.venue = document.getElementById('matchVenueInput').value;
             m.note = document.getElementById('matchNoteInput').value.trim();
-            writeMatches(matches);
-            renderMatchSelect(matches);
+            writeMatches(matches); renderMatchSelect(matches);
         }
-
         function renderMatchSelect(matches) {
-            const sel = document.getElementById('matchSelect');
-            sel.innerHTML = matches.map(m => `<option value="${m.id}" ${m.id === activeMatchId ? 'selected' : ''}>${escapeHtml(m.date || '')} — ${escapeHtml(m.opponent || 'Mecz')} ${m.score ? `(${escapeHtml(m.score)})` : ''}</option>`).join('');
+            document.getElementById('matchSelect').innerHTML = matches.map(m => `<option value="${m.id}" ${m.id === activeMatchId ? 'selected' : ''}>${escapeHtml(m.date || '')} — ${escapeHtml(m.opponent || 'Mecz')} ${m.score ? `(${escapeHtml(m.score)})` : ''}</option>`).join('');
         }
 
-        function logMatchEvent(eventKey) {
-            const matches = ensureActiveMatch();
-            const m = matches.find(x => x.id === activeMatchId);
-            if (!m) return;
+        function logMatchEvent(eventKey, explicitPlayer = undefined) {
+            const matches = ensureActiveMatch(), m = matches.find(x => x.id === activeMatchId); if (!m) return;
             const store = readTrainingStore();
             const minute = (document.getElementById('matchMinuteInput').value || '').trim();
-            const player = selectedLoggerPlayerId === 'TEAM' ? null : store.players.find(p => p.id === selectedLoggerPlayerId);
+            const player = explicitPlayer !== undefined ? explicitPlayer : (selectedLoggerPlayerId === 'TEAM' ? null : store.players.find(p => p.id === selectedLoggerPlayerId));
 
             if (player) {
                 const ps = Object.assign(emptyPlayerStats(), m.playerStats[player.id] || {});
@@ -1063,75 +970,40 @@
                 m.teamStats[eventKey] = (Number(m.teamStats[eventKey]) || 0) + 1;
             }
 
-            const ev = {
-                id: `ev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-                playerId: player ? player.id : 'TEAM',
-                playerLabel: player ? `${player.number ? `#${player.number} ` : ''}${player.name}` : 'ZESPÓŁ',
-                eventKey,
-                minute,
-                ts: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
-            };
-            m.events.unshift(ev);
+            const label = player ? `${player.number ? `#${player.number} ` : ''}${player.name}` : 'ZESPÓŁ';
+            m.events.unshift({ id: `ev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, playerId: player ? player.id : 'TEAM', playerLabel: label, eventKey, minute, ts: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) });
             writeMatches(matches);
             renderAnalysisView(false);
-            showToast(`${ev.playerLabel}: ${EVENT_LABELS[eventKey]}`);
+            showToast(`${label}: ${EVENT_LABELS[eventKey]}`);
         }
 
-        function decrementTeamStat(field) {
-            const matches = ensureActiveMatch();
-            const m = matches.find(x => x.id === activeMatchId);
-            if (!m) return;
-            m.teamStats[field] = Math.max(0, (Number(m.teamStats[field]) || 0) - 1);
-            writeMatches(matches);
-            renderAnalysisView(false);
-        }
-
-        function resetTeamUnassignedStats() {
-            const matches = ensureActiveMatch();
-            const m = matches.find(x => x.id === activeMatchId);
-            if (!m) return;
-            m.teamStats = emptyPlayerStats();
-            writeMatches(matches);
-            renderAnalysisView(false);
-            showToast('Wyzerowano wpis „ZESPÓŁ”');
-        }
-
+        function decrementTeamStat(field) { const matches = ensureActiveMatch(), m = matches.find(x => x.id === activeMatchId); if (!m) return; m.teamStats[field] = Math.max(0, (Number(m.teamStats[field]) || 0) - 1); writeMatches(matches); renderAnalysisView(false); }
+        function resetTeamUnassignedStats() { const matches = ensureActiveMatch(), m = matches.find(x => x.id === activeMatchId); if (!m) return; m.teamStats = emptyPlayerStats(); writeMatches(matches); renderAnalysisView(false); showToast('Wyzerowano wpis „ZESPÓŁ”'); }
         function undoLastMatchEvent() {
-            const matches = ensureActiveMatch();
-            const m = matches.find(x => x.id === activeMatchId);
+            const matches = ensureActiveMatch(), m = matches.find(x => x.id === activeMatchId);
             if (!m || !m.events.length) { showToast('Brak zdarzeń do cofnięcia'); return; }
             const last = m.events.shift();
-            if (last.playerId === 'TEAM') {
-                m.teamStats[last.eventKey] = Math.max(0, (Number(m.teamStats[last.eventKey]) || 0) - 1);
-            } else if (m.playerStats[last.playerId]) {
-                m.playerStats[last.playerId][last.eventKey] = Math.max(0, (Number(m.playerStats[last.playerId][last.eventKey]) || 0) - 1);
-            }
-            writeMatches(matches);
-            renderAnalysisView(false);
-            showToast('Cofnięto ostatnie kliknięcie');
+            if (last.playerId === 'TEAM') m.teamStats[last.eventKey] = Math.max(0, (Number(m.teamStats[last.eventKey]) || 0) - 1);
+            else if (m.playerStats[last.playerId]) m.playerStats[last.playerId][last.eventKey] = Math.max(0, (Number(m.playerStats[last.playerId][last.eventKey]) || 0) - 1);
+            writeMatches(matches); renderAnalysisView(false); showToast('Cofnięto ostatni wpis');
         }
 
         function setMatchPlayerStat(playerId, field, value) {
-            const matches = ensureActiveMatch();
-            const m = matches.find(x => x.id === activeMatchId);
-            if (!m) return;
+            const matches = ensureActiveMatch(), m = matches.find(x => x.id === activeMatchId); if (!m) return;
             const ps = Object.assign(emptyPlayerStats(), m.playerStats[playerId] || {});
             ps[field] = Math.max(0, parseInt(value, 10) || 0);
             m.playerStats[playerId] = ps;
-            writeMatches(matches);
-            renderAnalysisTeamAndTable(m);
+            writeMatches(matches); renderAnalysisTeamAndTable(m);
         }
 
         function renderLoggerPlayersGrid() {
-            const store = readTrainingStore();
-            const grid = document.getElementById('loggerPlayersGrid');
+            const store = readTrainingStore(), grid = document.getElementById('loggerPlayersGrid');
             grid.innerHTML = '';
-
             const teamBtn = document.createElement('button');
             teamBtn.type = 'button';
             teamBtn.onclick = () => { selectedLoggerPlayerId = 'TEAM'; renderLoggerPlayersGrid(); };
             teamBtn.className = `px-2.5 py-1.5 rounded-lg text-xs font-extrabold border ${selectedLoggerPlayerId === 'TEAM' ? 'bg-sky-500 text-slate-950 border-sky-300' : 'bg-slate-900 text-sky-300 border-slate-700'}`;
-            teamBtn.textContent = 'ZESPÓŁ';
+            teamBtn.textContent = '0: ZESPÓŁ';
             grid.appendChild(teamBtn);
 
             store.players.forEach(p => {
@@ -1146,10 +1018,8 @@
         }
 
         function renderAnalysisView(syncMeta = true) {
-            const matches = ensureActiveMatch();
-            const m = matches.find(x => x.id === activeMatchId) || matches[0];
+            const matches = ensureActiveMatch(), m = matches.find(x => x.id === activeMatchId) || matches[0];
             renderMatchSelect(matches);
-
             if (syncMeta) {
                 document.getElementById('matchDateInput').value = m.date || todayISO();
                 document.getElementById('matchOpponentInput').value = m.opponent || '';
@@ -1157,79 +1027,43 @@
                 document.getElementById('matchVenueInput').value = m.venue || 'Dom';
                 document.getElementById('matchNoteInput').value = m.note || '';
             }
-
             renderLoggerPlayersGrid();
-
-            const feed = document.getElementById('matchEventFeed');
-            feed.innerHTML = m.events.slice(0, 12).map(ev => `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800"><span class="text-slate-200 font-semibold">${ev.minute ? `<span class="text-amber-300">${escapeHtml(ev.minute)}</span> ` : ''}${escapeHtml(ev.playerLabel)} → <span class="text-emerald-300">${escapeHtml(EVENT_LABELS[ev.eventKey] || ev.eventKey)}</span></span><span class="text-slate-500">${escapeHtml(ev.ts || '')}</span></div>`).join('') || '<div class="text-slate-500">Brak wpisów w tym meczu.</div>';
-
+            document.getElementById('matchEventFeed').innerHTML = m.events.slice(0, 12).map(ev => `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800"><span class="text-slate-200 font-semibold">${ev.minute ? `<span class="text-amber-300">${escapeHtml(ev.minute)}</span> ` : ''}${escapeHtml(ev.playerLabel)} → <span class="text-emerald-300">${escapeHtml(EVENT_LABELS[ev.eventKey] || ev.eventKey)}</span></span><span class="text-slate-500">${escapeHtml(ev.ts || '')}</span></div>`).join('') || '<div class="text-slate-500">Brak wpisów w tym meczu.</div>';
             renderAnalysisTeamAndTable(m);
         }
 
         function renderAnalysisTeamAndTable(m) {
-            const totals = computeMatchTeamTotals(m);
-            const d = computeDerivedMetrics(totals);
+            const totals = computeMatchTeamTotals(m), d = computeDerivedMetrics(totals);
             const unassignedSum = ['prog_acc', 'prog_rec_acc', 'rec_miss', 'rec_acc', 'key_pass'].reduce((a, k) => a + (Number(m.teamStats[k]) || 0), 0);
-            document.getElementById('teamUnassignedBadge').textContent = `Nieprzypisane (ZESPÓŁ): ${unassignedSum}`;
+            document.getElementById('teamUnassignedBadge').textContent = `Nieprzypisane (0 / ZESPÓŁ): ${unassignedSum}`;
 
-            const card = (label, val, color, field = null) => `
-                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-start justify-between gap-1">
-                    <div><div class="text-[10px] text-slate-400">${label}</div><div class="text-xl font-extrabold ${color}">${val}</div></div>
-                    ${field ? `<button onclick="decrementTeamStat('${field}')" title="Cofnij 1 z ZESPÓŁ" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] text-slate-300 hover:text-rose-300">−1</button>` : ''}
-                </div>`;
-
+            const card = (label, val, color, field = null) => `<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-start justify-between gap-1"><div><div class="text-[10px] text-slate-400">${label}</div><div class="text-xl font-extrabold ${color}">${val}</div></div>${field ? `<button onclick="decrementTeamStat('${field}')" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] text-slate-300 hover:text-rose-300">−1</button>` : ''}</div>`;
             document.getElementById('matchTeamSummary').innerHTML =
-                card('1. Celne progresywne', d.progAcc, 'text-emerald-300', 'prog_acc') +
-                card('2. Prog. po przechwycie', d.progRecAcc, 'text-sky-300', 'prog_rec_acc') +
-                card('4. Celne po przechwycie', d.recAcc, 'text-amber-300', 'rec_acc') +
-                card('5. Kluczowe / okazje', d.keyPass, 'text-violet-300', 'key_pass') +
-                card('3. Niecelne po przech.', d.recMiss, 'text-rose-300', 'rec_miss') +
-                card('Celne po przech. razem', d.recTotalAcc, 'text-white') +
-                card('% celnych po przech.', `${d.recAccPct}%`, 'text-emerald-400') +
-                card('% prog. w celnych przech.', `${d.progInRecAccPct}%`, 'text-sky-400');
+                card('1. Celne progr. (A)', d.progAcc, 'text-emerald-300', 'prog_acc') +
+                card('2. Prog. przech. (S)', d.progRecAcc, 'text-sky-300', 'prog_rec_acc') +
+                card('4. Celne przech. (F)', d.recAcc, 'text-amber-300', 'rec_acc') +
+                card('5. Kluczowe (G)', d.keyPass, 'text-violet-300', 'key_pass') +
+                card('3. Niecel. przech. (D)', d.recMiss, 'text-rose-300', 'rec_miss') +
+                card('Celne przech. razem', d.recTotalAcc, 'text-white') +
+                card('% celnych przech.', `${d.recAccPct}%`, 'text-emerald-400') +
+                card('% prog/cel. przech.', `${d.progInRecAccPct}%`, 'text-sky-400');
 
-            const store = readTrainingStore();
-            const onlyActive = document.getElementById('filterActivePlayers')?.checked;
+            const store = readTrainingStore(), onlyActive = document.getElementById('filterActivePlayers')?.checked;
             const tbody = document.getElementById('matchPlayersTableBody');
-            if (!store.players.length) {
-                tbody.innerHTML = '<tr><td colspan="10" class="py-6 text-center text-slate-500">Dodaj zawodników w zakładce „Indywidualne i Grupy”, aby prowadzić arkusze indywidualne.</td></tr>';
-                return;
-            }
-            const visiblePlayers = store.players.filter(p => {
-                if (!onlyActive) return true;
-                const ps = Object.assign(emptyPlayerStats(), (m.playerStats && m.playerStats[p.id]) || {});
-                return (Number(ps.minutes) || 0) > 0 || ['prog_acc', 'prog_rec_acc', 'rec_miss', 'rec_acc', 'key_pass'].some(k => (Number(ps[k]) || 0) > 0);
-            });
-            tbody.innerHTML = visiblePlayers.map(p => {
-                const ps = Object.assign(emptyPlayerStats(), (m.playerStats && m.playerStats[p.id]) || {});
-                const pd = computeDerivedMetrics(ps);
+            if (!store.players.length) { tbody.innerHTML = '<tr><td colspan="10" class="py-6 text-center text-slate-500">Dodaj zawodników (z numerami) w zakładce „Indywidualne i Grupy”.</td></tr>'; return; }
+            const visible = store.players.filter(p => !onlyActive || (Number(m.playerStats?.[p.id]?.minutes) || 0) > 0 || ['prog_acc', 'prog_rec_acc', 'rec_miss', 'rec_acc', 'key_pass'].some(k => (Number(m.playerStats?.[p.id]?.[k]) || 0) > 0));
+            tbody.innerHTML = visible.map(p => {
+                const ps = Object.assign(emptyPlayerStats(), (m.playerStats && m.playerStats[p.id]) || {}), pd = computeDerivedMetrics(ps);
                 const numInput = (field, val) => `<input type="number" min="0" value="${val}" onchange="setMatchPlayerStat('${p.id}','${field}',this.value)" class="w-12 px-1 py-1 rounded bg-slate-950 border border-slate-700 text-center text-xs text-white" />`;
-                return `<tr>
-                    <td class="py-2 px-1.5 font-bold text-white whitespace-nowrap">${escapeHtml(p.number ? `#${p.number} ` : '')}${escapeHtml(p.name)}</td>
-                    <td class="py-2 px-1.5 text-center">${numInput('minutes', ps.minutes)}</td>
-                    <td class="py-2 px-1.5 text-center">${numInput('prog_acc', ps.prog_acc)}</td>
-                    <td class="py-2 px-1.5 text-center">${numInput('prog_rec_acc', ps.prog_rec_acc)}</td>
-                    <td class="py-2 px-1.5 text-center">${numInput('rec_miss', ps.rec_miss)}</td>
-                    <td class="py-2 px-1.5 text-center">${numInput('rec_acc', ps.rec_acc)}</td>
-                    <td class="py-2 px-1.5 text-center">${numInput('key_pass', ps.key_pass)}</td>
-                    <td class="py-2 px-1.5 text-center font-extrabold text-emerald-300">${pd.recTotalAcc}</td>
-                    <td class="py-2 px-1.5 text-center font-bold text-sky-300">${pd.recAccPct}%</td>
-                    <td class="py-2 px-1.5 text-center font-bold text-amber-300">${pd.progInRecAccPct}%</td>
-                </tr>`;
-            }).join('') || '<tr><td colspan="10" class="py-5 text-center text-slate-500">Brak aktywnych zawodników w tym meczu.</td></tr>';
+                return `<tr><td class="py-2 px-1.5 font-bold text-white whitespace-nowrap">${escapeHtml(p.number ? `#${p.number} ` : '')}${escapeHtml(p.name)}</td><td class="py-2 px-1.5 text-center">${numInput('minutes', ps.minutes)}</td><td class="py-2 px-1.5 text-center">${numInput('prog_acc', ps.prog_acc)}</td><td class="py-2 px-1.5 text-center">${numInput('prog_rec_acc', ps.prog_rec_acc)}</td><td class="py-2 px-1.5 text-center">${numInput('rec_miss', ps.rec_miss)}</td><td class="py-2 px-1.5 text-center">${numInput('rec_acc', ps.rec_acc)}</td><td class="py-2 px-1.5 text-center">${numInput('key_pass', ps.key_pass)}</td><td class="py-2 px-1.5 text-center font-extrabold text-emerald-300">${pd.recTotalAcc}</td><td class="py-2 px-1.5 text-center font-bold text-sky-300">${pd.recAccPct}%</td><td class="py-2 px-1.5 text-center font-bold text-amber-300">${pd.progInRecAccPct}%</td></tr>`;
+            }).join('') || '<tr><td colspan="10" class="py-5 text-center text-slate-500">Brak aktywnych zawodników.</td></tr>';
         }
 
         function exportMatchExcel() {
             if (typeof XLSX === 'undefined') { showToast('Brak biblioteki XLSX'); return; }
-            const matches = ensureActiveMatch();
-            const m = matches.find(x => x.id === activeMatchId) || matches[0];
-            const store = readTrainingStore();
-            const totals = computeMatchTeamTotals(m);
-            const td = computeDerivedMetrics(totals);
-
-            const wb = XLSX.utils.book_new();
-
-            const teamSheet = XLSX.utils.json_to_sheet([{
+            const matches = ensureActiveMatch(), m = matches.find(x => x.id === activeMatchId) || matches[0], store = readTrainingStore();
+            const totals = computeMatchTeamTotals(m), td = computeDerivedMetrics(totals), wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([{
                 Data: m.date, Rywal: m.opponent, Wynik: m.score, Miejsce: m.venue,
                 Prog_celne: td.progAcc, Prog_po_przechwycie: td.progRecAcc, Niecelne_po_przechwycie: td.recMiss,
                 Celne_po_przechwycie: td.recAcc, Kluczowe_okazje: td.keyPass,
@@ -1237,12 +1071,9 @@
                 Pct_celne_po_przech: { f: 'IF((J2+G2)=0,0,ROUND((J2/(J2+G2))*100,1))' },
                 Pct_prog_w_celnych_przech: { f: 'IF(J2=0,0,ROUND((F2/J2)*100,1))' },
                 Notatka: m.note || ''
-            }]);
-            XLSX.utils.book_append_sheet(wb, teamSheet, 'Zespol');
-
-            const playerRows = store.players.map((p, idx) => {
-                const r = idx + 2;
-                const ps = Object.assign(emptyPlayerStats(), (m.playerStats && m.playerStats[p.id]) || {});
+            }]), 'Zespol');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(store.players.map((p, idx) => {
+                const r = idx + 2, ps = Object.assign(emptyPlayerStats(), (m.playerStats && m.playerStats[p.id]) || {});
                 return {
                     Nr: p.number || '', Zawodnik: p.name, Pozycja: p.position || '', Minuty: ps.minutes,
                     Prog_celne: ps.prog_acc, Prog_po_przechwycie: ps.prog_rec_acc, Niecelne_po_przechwycie: ps.rec_miss,
@@ -1251,312 +1082,128 @@
                     Pct_celne_po_przech: { f: `IF((J${r}+G${r})=0,0,ROUND((J${r}/(J${r}+G${r}))*100,1))` },
                     Pct_prog_w_celnych_przech: { f: `IF(J${r}=0,0,ROUND((F${r}/J${r})*100,1))` }
                 };
-            });
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(playerRows), 'Zawodnicy');
-
-            const eventRows = m.events.map(ev => ({
-                Minuta: ev.minute || '', Zawodnik: ev.playerLabel, Zdarzenie: EVENT_LABELS[ev.eventKey] || ev.eventKey, Czas_wpisu: ev.ts || ''
-            }));
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(eventRows), 'Log_zdarzen');
-
-            const safeOpp = (m.opponent || 'mecz').replace(/[^a-zA-Z0-9_-]/g, '_');
-            XLSX.writeFile(wb, `analiza_${m.date || todayISO()}_${safeOpp}.xlsx`);
+            })), 'Zawodnicy');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(m.events.map(ev => ({ Minuta: ev.minute || '', Zawodnik: ev.playerLabel, Zdarzenie: EVENT_LABELS[ev.eventKey] || ev.eventKey, Czas_wpisu: ev.ts || '' }))), 'Log_zdarzen');
+            XLSX.writeFile(wb, `analiza_${m.date || todayISO()}_${(m.opponent || 'mecz').replace(/[^a-zA-Z0-9_-]/g, '_')}.xlsx`);
         }
 
         function exportAllMatchesExcel() {
             if (typeof XLSX === 'undefined') { showToast('Brak biblioteki XLSX'); return; }
-            const matches = ensureActiveMatch();
-            const rows = matches.map(m => {
-                const totals = computeMatchTeamTotals(m);
-                const td = computeDerivedMetrics(totals);
-                return {
-                    Data: m.date, Rywal: m.opponent, Wynik: m.score, Miejsce: m.venue,
-                    Prog_celne: td.progAcc, Prog_po_przechwycie: td.progRecAcc, Niecelne_po_przechwycie: td.recMiss,
-                    Celne_po_przechwycie: td.recAcc, Kluczowe_okazje: td.keyPass, Celne_po_przech_razem: td.recTotalAcc,
-                    Pct_celne_po_przech: td.recAccPct, Pct_prog_w_celnych_przech: td.progInRecAccPct
-                };
-            });
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Mecze_trend');
+            const matches = ensureActiveMatch(), wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(matches.map(m => {
+                const totals = computeMatchTeamTotals(m), td = computeDerivedMetrics(totals);
+                return { Data: m.date, Rywal: m.opponent, Wynik: m.score, Miejsce: m.venue, Prog_celne: td.progAcc, Prog_po_przechwycie: td.progRecAcc, Niecelne_po_przechwycie: td.recMiss, Celne_po_przechwycie: td.recAcc, Kluczowe_okazje: td.keyPass, Celne_po_przech_razem: td.recTotalAcc, Pct_celne_po_przech: td.recAccPct, Pct_prog_w_celnych_przech: td.progInRecAccPct };
+            })), 'Mecze_trend');
             XLSX.writeFile(wb, `analiza_trend_${todayISO()}.xlsx`);
         }
 
         // --- TABLICA TAKTYCZNA ---
         window.onload = function () {
-            frames = [cloneState(state)];
-            currentFrameIndex = 0;
-            renderFramesUI();
-            pushHistory();
-            updateNavBadges();
-            syncScaleLabels();
-            setupPointerEvents();
-            setupKeyboardShortcuts();
-            resizeCanvas();
+            frames = [cloneState(state)]; currentFrameIndex = 0; renderFramesUI(); pushHistory(); updateNavBadges(); syncScaleLabels();
+            setupPointerEvents(); setupKeyboardShortcuts(); resizeCanvas();
             requestAnimationFrame(() => { resizeCanvas(); render(); });
             window.addEventListener('resize', () => resizeCanvas());
             if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
         };
 
         function getPitchAspect() { return pitchMode === 'full' ? (105 / 68) : (68 / 52.5); }
-
         function resizeCanvas() {
             const pad = isFullscreenActive() ? 16 : (window.innerWidth < 640 ? 12 : 28);
-            const availW = Math.max(260, (wrapper.clientWidth || window.innerWidth - 120) - pad);
-            const availH = Math.max(220, (wrapper.clientHeight || window.innerHeight - 140) - pad);
-            const aspect = getPitchAspect();
-            if (availW / availH > aspect) { viewHeight = availH; viewWidth = availH * aspect; }
-            else { viewWidth = availW; viewHeight = availW / aspect; }
+            const availW = Math.max(260, (wrapper.clientWidth || window.innerWidth - 120) - pad), availH = Math.max(220, (wrapper.clientHeight || window.innerHeight - 140) - pad), aspect = getPitchAspect();
+            if (availW / availH > aspect) { viewHeight = availH; viewWidth = availH * aspect; } else { viewWidth = availW; viewHeight = availW / aspect; }
             currentDpr = Math.min(window.devicePixelRatio || 1, 2);
-            canvas.width = Math.round(viewWidth * currentDpr);
-            canvas.height = Math.round(viewHeight * currentDpr);
-            canvas.style.width = `${Math.round(viewWidth)}px`;
-            canvas.style.height = `${Math.round(viewHeight)}px`;
-            clampPan();
-            render();
+            canvas.width = Math.round(viewWidth * currentDpr); canvas.height = Math.round(viewHeight * currentDpr);
+            canvas.style.width = `${Math.round(viewWidth)}px`; canvas.style.height = `${Math.round(viewHeight)}px`;
+            clampPan(); render();
         }
-
-        function clampPan() {
-            if (viewZoom <= 1.0) { panX = 0; panY = 0; return; }
-            const maxX = (viewWidth * (viewZoom - 1)) / 2 + viewWidth * 0.25;
-            const maxY = (viewHeight * (viewZoom - 1)) / 2 + viewHeight * 0.25;
-            panX = Math.max(-maxX, Math.min(maxX, panX));
-            panY = Math.max(-maxY, Math.min(maxY, panY));
-        }
-
+        function clampPan() { if (viewZoom <= 1.0) { panX = 0; panY = 0; return; } const maxX = (viewWidth * (viewZoom - 1)) / 2 + viewWidth * 0.25, maxY = (viewHeight * (viewZoom - 1)) / 2 + viewHeight * 0.25; panX = Math.max(-maxX, Math.min(maxX, panX)); panY = Math.max(-maxY, Math.min(maxY, panY)); }
         function cloneState(s) { return JSON.parse(JSON.stringify(s)); }
         function pushHistory() { if (historyIndex < history.length - 1) history = history.slice(0, historyIndex + 1); history.push(cloneState(state)); if (history.length > MAX_HISTORY) history.shift(); else historyIndex++; updateUndoRedoButtons(); }
         function undo() { if (historyIndex > 0) { historyIndex--; state = cloneState(history[historyIndex]); updateUndoRedoButtons(); render(); } }
         function redo() { if (historyIndex < history.length - 1) { historyIndex++; state = cloneState(history[historyIndex]); updateUndoRedoButtons(); render(); } }
         function updateUndoRedoButtons() { document.getElementById('btnUndo').disabled = historyIndex <= 0; document.getElementById('btnRedo').disabled = historyIndex >= history.length - 1; }
-
         function syncHeaderUI() {
-            const activeP = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white shadow';
-            const idleP = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
-            document.getElementById('btnFullPitch').className = pitchMode === 'full' ? activeP : idleP;
-            document.getElementById('btnHalfPitch').className = pitchMode === 'half' ? activeP : idleP;
+            const activeP = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white shadow', idleP = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+            document.getElementById('btnFullPitch').className = pitchMode === 'full' ? activeP : idleP; document.getElementById('btnHalfPitch').className = pitchMode === 'half' ? activeP : idleP;
             const dot = document.getElementById('pitchThemeDot'), label = document.getElementById('pitchThemeLabel');
-            if (pitchTheme === 'white') { dot.className = 'w-3 h-3 rounded-full bg-white border border-slate-400'; label.textContent = 'Białe'; }
-            else { dot.className = 'w-3 h-3 rounded-full bg-emerald-600 border border-emerald-300'; label.textContent = 'Zielone'; }
-            const activeCls = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all bg-emerald-600 text-white shadow';
-            const idleCls = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all text-slate-400 hover:text-white';
-            document.getElementById('modeMatch').className = appMode === 'match' ? activeCls : idleCls;
-            document.getElementById('modeDrill').className = appMode === 'drill' ? activeCls : idleCls;
-            document.getElementById('modeSetpiece').className = appMode === 'setpiece' ? activeCls : idleCls;
+            if (pitchTheme === 'white') { dot.className = 'w-3 h-3 rounded-full bg-white border border-slate-400'; label.textContent = 'Białe'; } else { dot.className = 'w-3 h-3 rounded-full bg-emerald-600 border border-emerald-300'; label.textContent = 'Zielone'; }
+            const activeCls = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all bg-emerald-600 text-white shadow', idleCls = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all text-slate-400 hover:text-white';
+            document.getElementById('modeMatch').className = appMode === 'match' ? activeCls : idleCls; document.getElementById('modeDrill').className = appMode === 'drill' ? activeCls : idleCls; document.getElementById('modeSetpiece').className = appMode === 'setpiece' ? activeCls : idleCls;
             document.querySelectorAll('[data-mode-group="drill"]').forEach(el => el.classList.toggle('hidden', appMode !== 'drill'));
         }
-
-        function setTool(tool) {
-            currentTool = tool;
-            document.querySelectorAll('aside button[data-tool]').forEach(btn => btn.classList.toggle('active', btn.dataset.tool === tool));
-            document.getElementById('toolHint').textContent = TOOL_HINTS[tool] || '';
-            canvas.style.cursor = (tool === 'pan' || spacePanActive) ? 'grab' : (tool === 'select' ? 'default' : 'crosshair');
-        }
-
+        function setTool(tool) { currentTool = tool; document.querySelectorAll('aside button[data-tool]').forEach(btn => btn.classList.toggle('active', btn.dataset.tool === tool)); document.getElementById('toolHint').textContent = TOOL_HINTS[tool] || ''; canvas.style.cursor = (tool === 'pan' || spacePanActive) ? 'grab' : (tool === 'select' ? 'default' : 'crosshair'); }
         function setPitchMode(mode) { pitchMode = mode; resetZoom(); syncHeaderUI(); resizeCanvas(); }
-        function setAppMode(mode) {
-            appMode = mode;
-            if (mode === 'match') { playerScale = 1.0; pitchMode = 'full'; }
-            else if (mode === 'drill') { playerScale = 0.8; }
-            else if (mode === 'setpiece') { playerScale = 0.85; pitchMode = 'half'; }
-            resetZoom(); syncScaleLabels(); syncHeaderUI(); resizeCanvas();
-        }
-
+        function setAppMode(mode) { appMode = mode; if (mode === 'match') { playerScale = 1.0; pitchMode = 'full'; } else if (mode === 'drill') playerScale = 0.8; else if (mode === 'setpiece') { playerScale = 0.85; pitchMode = 'half'; } resetZoom(); syncScaleLabels(); syncHeaderUI(); resizeCanvas(); }
         function saveCurrentFrame() { frames[currentFrameIndex] = cloneState(state); }
-        function renderFramesUI() {
-            const list = document.getElementById('framesList'); list.innerHTML = '';
-            frames.forEach((_, idx) => {
-                const btn = document.createElement('button'); btn.textContent = idx + 1; btn.onclick = () => switchFrame(idx);
-                btn.className = idx === currentFrameIndex ? 'w-7 h-7 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-xs shadow' : 'w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs border border-slate-700';
-                list.appendChild(btn);
-            });
-            document.getElementById('btnDelFrame').disabled = frames.length <= 1;
-        }
+        function renderFramesUI() { const list = document.getElementById('framesList'); list.innerHTML = ''; frames.forEach((_, idx) => { const btn = document.createElement('button'); btn.textContent = idx + 1; btn.onclick = () => switchFrame(idx); btn.className = idx === currentFrameIndex ? 'w-7 h-7 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-xs shadow' : 'w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs border border-slate-700'; list.appendChild(btn); }); document.getElementById('btnDelFrame').disabled = frames.length <= 1; }
         function switchFrame(idx) { if (idx === currentFrameIndex || idx < 0 || idx >= frames.length) return; saveCurrentFrame(); currentFrameIndex = idx; state = cloneState(frames[idx]); history = [cloneState(state)]; historyIndex = 0; updateUndoRedoButtons(); renderFramesUI(); render(); }
         function addFrame() { saveCurrentFrame(); frames.push(cloneState(state)); currentFrameIndex = frames.length - 1; history = [cloneState(state)]; historyIndex = 0; updateUndoRedoButtons(); renderFramesUI(); }
         function deleteCurrentFrame() { if (frames.length <= 1) return; frames.splice(currentFrameIndex, 1); currentFrameIndex = Math.max(0, currentFrameIndex - 1); state = cloneState(frames[currentFrameIndex]); history = [cloneState(state)]; historyIndex = 0; updateUndoRedoButtons(); renderFramesUI(); render(); }
-
         function easeInOutQuad(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
         function interpolateItems(a = [], b = [], t) { const map = new Map(b.map(x => [x.id, x])); return a.map(x => { const y = map.get(x.id); return y ? { ...y, x: x.x + (y.x - x.x) * t, y: x.y + (y.y - x.y) * t } : { ...x }; }); }
         function buildInterpolatedState(fromS, toS, t) { const e = easeInOutQuad(t); return { players: interpolateItems(fromS.players, toS.players, e), balls: interpolateItems(fromS.balls, toS.balls, e), equip: interpolateItems(fromS.equip || [], toS.equip || [], e), texts: t < 0.5 ? (fromS.texts || []) : (toS.texts || []), drawings: t < 0.5 ? (fromS.drawings || []) : (toS.drawings || []) }; }
         function stopAnimation() { isAnimating = false; if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; } document.getElementById('btnPlayAnim').textContent = '▶ Odtwórz'; if (frames[currentFrameIndex]) { state = cloneState(frames[currentFrameIndex]); render(); } }
         function playSequence(onComplete) {
             saveCurrentFrame(); if (frames.length < 2) { showToast('Dodaj min. 2 klatki'); if (onComplete) onComplete(); return; }
-            isAnimating = true; document.getElementById('btnPlayAnim').textContent = '■ Stop';
-            let seg = 0, start = performance.now(); currentFrameIndex = 0; state = cloneState(frames[0]); renderFramesUI(); render();
-            const step = (now) => {
-                if (!isAnimating) return;
-                const el = now - start;
-                if (el < 1100) { state = buildInterpolatedState(frames[seg], frames[seg + 1], el / 1100); render(); }
-                else if (el < 1450) { state = cloneState(frames[seg + 1]); currentFrameIndex = seg + 1; renderFramesUI(); render(); }
-                else { seg++; start = now; if (seg >= frames.length - 1) { stopAnimation(); if (onComplete) onComplete(); return; } }
-                animFrameId = requestAnimationFrame(step);
-            };
+            isAnimating = true; document.getElementById('btnPlayAnim').textContent = '■ Stop'; let seg = 0, start = performance.now(); currentFrameIndex = 0; state = cloneState(frames[0]); renderFramesUI(); render();
+            const step = (now) => { if (!isAnimating) return; const el = now - start; if (el < 1100) { state = buildInterpolatedState(frames[seg], frames[seg + 1], el / 1100); render(); } else if (el < 1450) { state = cloneState(frames[seg + 1]); currentFrameIndex = seg + 1; renderFramesUI(); render(); } else { seg++; start = now; if (seg >= frames.length - 1) { stopAnimation(); if (onComplete) onComplete(); return; } } animFrameId = requestAnimationFrame(step); };
             animFrameId = requestAnimationFrame(step);
         }
         function togglePlayAnimation() { isAnimating ? stopAnimation() : playSequence(); }
-
         function pickVideoMimeType() { return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || ''; }
         function exportVideo() {
             saveCurrentFrame(); if (frames.length < 2) { showToast('Dodaj min. 2 klatki'); return; }
             if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) { showToast('Brak wsparcia nagrywania'); return; }
-            const stream = canvas.captureStream(30), mime = pickVideoMimeType(), ext = mime.includes('mp4') ? 'mp4' : 'webm';
-            const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : {}), chunks = [];
+            const stream = canvas.captureStream(30), mime = pickVideoMimeType(), ext = mime.includes('mp4') ? 'mp4' : 'webm', rec = new MediaRecorder(stream, mime ? { mimeType: mime } : {}), chunks = [];
             rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
             rec.onstop = () => { const blob = new Blob(chunks, { type: `video/${ext}` }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.download = `prezentacja_${todayISO()}.${ext}`; a.href = url; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
             rec.start(); playSequence(() => setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, 250));
         }
-
         function exportPDF() {
             if (!window.jspdf || !window.jspdf.jsPDF) { showToast('Brak biblioteki PDF'); return; }
-            saveCurrentFrame(); const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-            const pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight(), backup = cloneState(state);
+            saveCurrentFrame(); const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight(), backup = cloneState(state);
             const off = document.createElement('canvas'); off.width = Math.round(viewWidth * 2); off.height = Math.round(viewHeight * 2); const octx = off.getContext('2d');
-            frames.forEach((f, idx) => {
-                if (idx > 0) doc.addPage('a4', 'landscape');
-                state = cloneState(f); octx.setTransform(2, 0, 0, 2, 0, 0); renderToContext(octx, viewWidth, viewHeight);
-                const ratio = Math.min((pageW - 20) / viewWidth, (pageH - 26) / viewHeight);
-                doc.addImage(off.toDataURL('image/png'), 'PNG', (pageW - viewWidth * ratio) / 2, 18, viewWidth * ratio, viewHeight * ratio);
-            });
+            frames.forEach((f, idx) => { if (idx > 0) doc.addPage('a4', 'landscape'); state = cloneState(f); octx.setTransform(2, 0, 0, 2, 0, 0); renderToContext(octx, viewWidth, viewHeight); const ratio = Math.min((pageW - 20) / viewWidth, (pageH - 26) / viewHeight); doc.addImage(off.toDataURL('image/png'), 'PNG', (pageW - viewWidth * ratio) / 2, 18, viewWidth * ratio, viewHeight * ratio); });
             state = backup; render(); doc.save(`schematy_${todayISO()}.pdf`);
         }
-
         function togglePitchTheme() { pitchTheme = pitchTheme === 'white' ? 'green' : 'white'; syncHeaderUI(); render(); }
         function changePlayerScale(d) { playerScale = Math.max(0.25, Math.min(1.75, Math.round((playerScale + d) * 100) / 100)); syncScaleLabels(); render(); }
         function changeEquipScale(d) { equipScale = Math.max(0.25, Math.min(1.75, Math.round((equipScale + d) * 100) / 100)); syncScaleLabels(); render(); }
         function toggleCurveDirection() { curvePresetIndex = (curvePresetIndex + 1) % CURVE_PRESETS.length; curveDir = CURVE_PRESETS[curvePresetIndex].dir; document.getElementById('curveDirLabel').textContent = CURVE_PRESETS[curvePresetIndex].label; setTool('curve'); }
-
-        function setZoomAt(newZoom, anchorX, anchorY, extraPanX = 0, extraPanY = 0) {
-            const clamped = Math.max(0.6, Math.min(4.5, Math.round(newZoom * 100) / 100));
-            const cx = anchorX !== undefined ? anchorX : viewWidth / 2;
-            const cy = anchorY !== undefined ? anchorY : viewHeight / 2;
-            const worldX = (cx - panX) / viewZoom;
-            const worldY = (cy - panY) / viewZoom;
-            viewZoom = clamped;
-            if (viewZoom <= 1.0) { viewZoom = 1.0; panX = 0; panY = 0; }
-            else { panX = cx - worldX * viewZoom + extraPanX; panY = cy - worldY * viewZoom + extraPanY; clampPan(); }
-            syncScaleLabels();
-            render();
-        }
+        function setZoomAt(newZoom, anchorX, anchorY, extraPanX = 0, extraPanY = 0) { const clamped = Math.max(0.6, Math.min(4.5, Math.round(newZoom * 100) / 100)), cx = anchorX !== undefined ? anchorX : viewWidth / 2, cy = anchorY !== undefined ? anchorY : viewHeight / 2, worldX = (cx - panX) / viewZoom, worldY = (cy - panY) / viewZoom; viewZoom = clamped; if (viewZoom <= 1.0) { viewZoom = 1.0; panX = 0; panY = 0; } else { panX = cx - worldX * viewZoom + extraPanX; panY = cy - worldY * viewZoom + extraPanY; clampPan(); } syncScaleLabels(); render(); }
         function changeZoom(d) { setZoomAt(viewZoom + d); }
         function resetZoom() { viewZoom = 1.0; panX = 0; panY = 0; syncScaleLabels(); render(); }
-
         function setStrokeColor(color) { strokeColor = color; document.querySelectorAll('.color-dot').forEach(dot => { const sel = dot.dataset.color === color; dot.classList.toggle('border-emerald-400', sel); dot.classList.toggle('ring-2', sel); dot.classList.toggle('ring-emerald-400/50', sel); }); }
         function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('opacity-0', 'translate-y-2'); clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => t.classList.add('opacity-0', 'translate-y-2'), 1800); }
 
         function drawPitch(tctx, w, h) {
             const pad = Math.min(w, h) * 0.045, px = pad, py = pad, pw = Math.max(10, w - pad * 2), ph = Math.max(10, h - pad * 2);
-            if (pitchTheme === 'white') { tctx.fillStyle = '#ffffff'; tctx.fillRect(0, 0, w, h); tctx.strokeStyle = '#1e293b'; tctx.fillStyle = '#1e293b'; }
-            else { tctx.fillStyle = '#14532d'; tctx.fillRect(0, 0, w, h); const s = pitchMode === 'full' ? 12 : 8, sw = pw / s; for (let i = 0; i < s; i++) { tctx.fillStyle = i % 2 === 0 ? '#166534' : '#15803d'; tctx.fillRect(px + i * sw, py, sw + 0.5, ph); } tctx.strokeStyle = 'rgba(255,255,255,0.92)'; tctx.fillStyle = '#ffffff'; }
-            tctx.lineWidth = Math.max(1.8, Math.min(w, h) * 0.0045);
-            tctx.strokeRect(px, py, pw, ph);
-            if (pitchMode === 'full') {
-                tctx.beginPath(); tctx.moveTo(px + pw / 2, py); tctx.lineTo(px + pw / 2, py + ph); tctx.stroke();
-                const rMid = ph * 0.135; tctx.beginPath(); tctx.arc(px + pw / 2, py + ph / 2, rMid, 0, Math.PI * 2); tctx.stroke();
-                const boxW = pw * 0.157, boxH = ph * 0.592, smallW = pw * 0.052, smallH = ph * 0.269;
-                tctx.strokeRect(px, py + (ph - boxH) / 2, boxW, boxH); tctx.strokeRect(px, py + (ph - smallH) / 2, smallW, smallH);
-                tctx.strokeRect(px + pw - boxW, py + (ph - boxH) / 2, boxW, boxH); tctx.strokeRect(px + pw - smallW, py + (ph - smallH) / 2, smallW, smallH);
-            } else {
-                const boxW = pw * 0.592, boxH = ph * 0.314, smallW = pw * 0.269, smallH = ph * 0.105;
-                tctx.strokeRect(px + (pw - boxW) / 2, py, boxW, boxH); tctx.strokeRect(px + (pw - smallW) / 2, py, smallW, smallH);
-            }
+            if (pitchTheme === 'white') { tctx.fillStyle = '#ffffff'; tctx.fillRect(0, 0, w, h); tctx.strokeStyle = '#1e293b'; }
+            else { tctx.fillStyle = '#14532d'; tctx.fillRect(0, 0, w, h); const s = pitchMode === 'full' ? 12 : 8, sw = pw / s; for (let i = 0; i < s; i++) { tctx.fillStyle = i % 2 === 0 ? '#166534' : '#15803d'; tctx.fillRect(px + i * sw, py, sw + 0.5, ph); } tctx.strokeStyle = 'rgba(255,255,255,0.92)'; }
+            tctx.lineWidth = Math.max(1.8, Math.min(w, h) * 0.0045); tctx.strokeRect(px, py, pw, ph);
+            if (pitchMode === 'full') { tctx.beginPath(); tctx.moveTo(px + pw / 2, py); tctx.lineTo(px + pw / 2, py + ph); tctx.stroke(); tctx.beginPath(); tctx.arc(px + pw / 2, py + ph / 2, ph * 0.135, 0, Math.PI * 2); tctx.stroke(); const boxW = pw * 0.157, boxH = ph * 0.592, smallW = pw * 0.052, smallH = ph * 0.269; tctx.strokeRect(px, py + (ph - boxH) / 2, boxW, boxH); tctx.strokeRect(px, py + (ph - smallH) / 2, smallW, smallH); tctx.strokeRect(px + pw - boxW, py + (ph - boxH) / 2, boxW, boxH); tctx.strokeRect(px + pw - smallW, py + (ph - smallH) / 2, smallW, smallH); }
+            else { const boxW = pw * 0.592, boxH = ph * 0.314, smallW = pw * 0.269, smallH = ph * 0.105; tctx.strokeRect(px + (pw - boxW) / 2, py, boxW, boxH); tctx.strokeRect(px + (pw - smallW) / 2, py, smallW, smallH); }
         }
-
         function getPlayerRadius(w, h) { return Math.max(14, Math.min(24, Math.min(w, h) * 0.042)) * playerScale; }
         function getBallRadius(w, h) { return Math.max(9, Math.min(14, Math.min(w, h) * 0.024)) * playerScale; }
         function getCurveControlPoint(x1, y1, x2, y2, dir = 1) { const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1, b = d * 0.28 * dir; return { cx: (x1 + x2) / 2 + (-dy / d) * b, cy: (y1 + y2) / 2 + (dx / d) * b }; }
-
-        function drawArrow(tctx, x1, y1, x2, y2, color, dashed, lw) {
-            const dist = Math.hypot(x2 - x1, y2 - y1); if (dist < 4) return;
-            const ang = Math.atan2(y2 - y1, x2 - x1), hl = Math.max(10, lw * 3.8);
-            tctx.save(); tctx.strokeStyle = color; tctx.fillStyle = color; tctx.lineWidth = lw; tctx.lineCap = 'round';
-            if (dashed) tctx.setLineDash([lw * 3, lw * 2.5]);
-            tctx.beginPath(); tctx.moveTo(x1, y1); tctx.lineTo(x2 - Math.cos(ang) * hl * 0.6, y2 - Math.sin(ang) * hl * 0.6); tctx.stroke();
-            tctx.setLineDash([]); tctx.beginPath(); tctx.moveTo(x2, y2); tctx.lineTo(x2 - hl * Math.cos(ang - 0.48), y2 - hl * Math.sin(ang - 0.48)); tctx.lineTo(x2 - hl * Math.cos(ang + 0.48), y2 - hl * Math.sin(ang + 0.48)); tctx.closePath(); tctx.fill(); tctx.restore();
-        }
-        function drawCurvedArrow(tctx, x1, y1, x2, y2, color, lw, dir) {
-            if (Math.hypot(x2 - x1, y2 - y1) < 6) return;
-            const { cx, cy } = getCurveControlPoint(x1, y1, x2, y2, dir), ang = Math.atan2(y2 - cy, x2 - cx), hl = Math.max(10, lw * 3.8);
-            tctx.save(); tctx.strokeStyle = color; tctx.fillStyle = color; tctx.lineWidth = lw; tctx.setLineDash([lw * 3, lw * 2.5]);
-            tctx.beginPath(); tctx.moveTo(x1, y1); tctx.quadraticCurveTo(cx, cy, x2, y2); tctx.stroke();
-            tctx.setLineDash([]); tctx.beginPath(); tctx.moveTo(x2, y2); tctx.lineTo(x2 - hl * Math.cos(ang - 0.48), y2 - hl * Math.sin(ang - 0.48)); tctx.lineTo(x2 - hl * Math.cos(ang + 0.48), y2 - hl * Math.sin(ang + 0.48)); tctx.closePath(); tctx.fill(); tctx.restore();
-        }
+        function drawArrow(tctx, x1, y1, x2, y2, color, dashed, lw) { const dist = Math.hypot(x2 - x1, y2 - y1); if (dist < 4) return; const ang = Math.atan2(y2 - y1, x2 - x1), hl = Math.max(10, lw * 3.8); tctx.save(); tctx.strokeStyle = color; tctx.fillStyle = color; tctx.lineWidth = lw; tctx.lineCap = 'round'; if (dashed) tctx.setLineDash([lw * 3, lw * 2.5]); tctx.beginPath(); tctx.moveTo(x1, y1); tctx.lineTo(x2 - Math.cos(ang) * hl * 0.6, y2 - Math.sin(ang) * hl * 0.6); tctx.stroke(); tctx.setLineDash([]); tctx.beginPath(); tctx.moveTo(x2, y2); tctx.lineTo(x2 - hl * Math.cos(ang - 0.48), y2 - hl * Math.sin(ang - 0.48)); tctx.lineTo(x2 - hl * Math.cos(ang + 0.48), y2 - hl * Math.sin(ang + 0.48)); tctx.closePath(); tctx.fill(); tctx.restore(); }
+        function drawCurvedArrow(tctx, x1, y1, x2, y2, color, lw, dir) { if (Math.hypot(x2 - x1, y2 - y1) < 6) return; const { cx, cy } = getCurveControlPoint(x1, y1, x2, y2, dir), ang = Math.atan2(y2 - cy, x2 - cx), hl = Math.max(10, lw * 3.8); tctx.save(); tctx.strokeStyle = color; tctx.fillStyle = color; tctx.lineWidth = lw; tctx.setLineDash([lw * 3, lw * 2.5]); tctx.beginPath(); tctx.moveTo(x1, y1); tctx.quadraticCurveTo(cx, cy, x2, y2); tctx.stroke(); tctx.setLineDash([]); tctx.beginPath(); tctx.moveTo(x2, y2); tctx.lineTo(x2 - hl * Math.cos(ang - 0.48), y2 - hl * Math.sin(ang - 0.48)); tctx.lineTo(x2 - hl * Math.cos(ang + 0.48), y2 - hl * Math.sin(ang + 0.48)); tctx.closePath(); tctx.fill(); tctx.restore(); }
         function drawFreehand(tctx, pts, color, w, h, lw) { if (pts.length < 2) return; tctx.save(); tctx.strokeStyle = color; tctx.lineWidth = lw; tctx.lineCap = 'round'; tctx.beginPath(); tctx.moveTo(pts[0].x * w, pts[0].y * h); for (let i = 1; i < pts.length; i++) tctx.lineTo(pts[i].x * w, pts[i].y * h); tctx.stroke(); tctx.restore(); }
-        function drawRectZone(tctx, x1, y1, x2, y2, color, lw) { tctx.save(); tctx.strokeStyle = color; tctx.fillStyle = color + '1a'; tctx.lineWidth = lw * 0.85; tctx.setLineDash([6, 4]); const rx = Math.min(x1, x2), ry = Math.min(y1, y2), rw = Math.abs(x2 - x1), rh = Math.abs(y2 - y1); tctx.fillRect(rx, ry, rw, rh); tctx.strokeRect(rx, ry, rw, rh); tctx.restore(); }
+        function drawRectZone(tctx, x1, y1, x2, y2, color, lw) { tctx.save(); tctx.strokeStyle = color; tctx.fillStyle = color + '1a'; tctx.lineWidth = lw * 0.85; tctx.setLineDash([6, 4]); tctx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); tctx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); tctx.restore(); }
         function drawCircleZone(tctx, x1, y1, x2, y2, color, lw) { const r = Math.hypot(x2 - x1, y2 - y1); if (r < 3) return; tctx.save(); tctx.strokeStyle = color; tctx.fillStyle = color + '1a'; tctx.lineWidth = lw * 0.85; tctx.setLineDash([6, 4]); tctx.beginPath(); tctx.arc(x1, y1, r, 0, Math.PI * 2); tctx.fill(); tctx.stroke(); tctx.restore(); }
-
-        function drawEquip(tctx, item, w, h) {
-            const x = item.x * w, y = item.y * h, s = Math.max(10, Math.min(18, Math.min(w, h) * 0.032)) * equipScale;
-            tctx.save();
-            if (item.kind === 'markerX') { const r = s * 0.68; tctx.strokeStyle = '#0284c7'; tctx.lineWidth = 3; tctx.beginPath(); tctx.moveTo(x - r, y - r); tctx.lineTo(x + r, y + r); tctx.moveTo(x + r, y - r); tctx.lineTo(x - r, y + r); tctx.stroke(); }
-            else if (item.kind === 'cone') { tctx.fillStyle = '#f97316'; tctx.beginPath(); tctx.moveTo(x, y - s * 0.9); tctx.lineTo(x - s * 0.72, y + s * 0.65); tctx.lineTo(x + s * 0.72, y + s * 0.65); tctx.closePath(); tctx.fill(); }
-            else if (item.kind === 'pole') { tctx.strokeStyle = '#facc15'; tctx.lineWidth = 4; tctx.beginPath(); tctx.moveTo(x, y + s * 0.65); tctx.lineTo(x, y - s * 1.1); tctx.stroke(); }
-            else if (item.kind === 'goal') { const gw = s * 2.8, gh = s * 1.1; tctx.strokeStyle = '#0f172a'; tctx.lineWidth = 2; tctx.strokeRect(x - gw / 2, y - gh / 2, gw, gh); }
-            tctx.restore();
-        }
-
-        function drawTextItem(tctx, t, w, h) {
-            const x = t.x * w, y = t.y * h, fs = Math.max(12, Math.round(Math.min(w, h) * 0.028 * playerScale)), lines = String(t.text || '').split('\n'), lh = fs * 1.28;
-            tctx.save(); tctx.font = `700 ${fs}px Inter, sans-serif`; const bw = Math.max(...lines.map(l => tctx.measureText(l).width), 20) + 20, bh = lines.length * lh + 12;
-            tctx.fillStyle = pitchTheme === 'white' ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.85)'; tctx.strokeStyle = t.color; tctx.lineWidth = 1.4;
-            tctx.beginPath(); tctx.roundRect(x - bw / 2, y - bh / 2, bw, bh, 6); tctx.fill(); tctx.stroke();
-            tctx.fillStyle = t.color; tctx.textAlign = 'center'; tctx.textBaseline = 'middle';
-            lines.forEach((l, i) => tctx.fillText(l, x, y - ((lines.length - 1) * lh) / 2 + i * lh)); tctx.restore();
-        }
-
-        function drawPlayer(tctx, p, w, h) {
-            const x = p.x * w, y = p.y * h, r = getPlayerRadius(w, h);
-            tctx.save(); tctx.beginPath(); tctx.arc(x, y, r, 0, Math.PI * 2);
-            tctx.fillStyle = p.team === 'A' ? '#facc15' : '#dc2626'; tctx.fill();
-            tctx.lineWidth = 2; tctx.strokeStyle = p.team === 'A' ? '#172554' : '#ffffff'; tctx.stroke();
-            tctx.fillStyle = p.team === 'A' ? '#172554' : '#ffffff';
-            tctx.font = `800 ${Math.round(r * 0.92)}px Inter, sans-serif`; tctx.textAlign = 'center'; tctx.textBaseline = 'middle'; tctx.fillText(p.label, x, y + 0.5);
-            if (p.name) { tctx.font = `700 ${Math.max(9, Math.round(r * 0.58))}px Inter, sans-serif`; tctx.fillStyle = pitchTheme === 'white' ? '#0f172a' : '#f8fafc'; tctx.fillText(p.name, x, y + r + 11); }
-            tctx.restore();
-        }
-
-        function drawBall(tctx, b, w, h) {
-            const x = b.x * w, y = b.y * h, r = getBallRadius(w, h);
-            tctx.save(); tctx.beginPath(); tctx.arc(x, y, r, 0, Math.PI * 2); tctx.fillStyle = '#ffffff'; tctx.fill(); tctx.lineWidth = 1.6; tctx.strokeStyle = '#0f172a'; tctx.stroke(); tctx.restore();
-        }
-
+        function drawEquip(tctx, item, w, h) { const x = item.x * w, y = item.y * h, s = Math.max(10, Math.min(18, Math.min(w, h) * 0.032)) * equipScale; tctx.save(); if (item.kind === 'markerX') { const r = s * 0.68; tctx.strokeStyle = '#0284c7'; tctx.lineWidth = 3; tctx.beginPath(); tctx.moveTo(x - r, y - r); tctx.lineTo(x + r, y + r); tctx.moveTo(x + r, y - r); tctx.lineTo(x - r, y + r); tctx.stroke(); } else if (item.kind === 'cone') { tctx.fillStyle = '#f97316'; tctx.beginPath(); tctx.moveTo(x, y - s * 0.9); tctx.lineTo(x - s * 0.72, y + s * 0.65); tctx.lineTo(x + s * 0.72, y + s * 0.65); tctx.closePath(); tctx.fill(); } else if (item.kind === 'pole') { tctx.strokeStyle = '#facc15'; tctx.lineWidth = 4; tctx.beginPath(); tctx.moveTo(x, y + s * 0.65); tctx.lineTo(x, y - s * 1.1); tctx.stroke(); } else if (item.kind === 'goal') { const gw = s * 2.8, gh = s * 1.1; tctx.strokeStyle = '#0f172a'; tctx.lineWidth = 2; tctx.strokeRect(x - gw / 2, y - gh / 2, gw, gh); } tctx.restore(); }
+        function drawTextItem(tctx, t, w, h) { const x = t.x * w, y = t.y * h, fs = Math.max(12, Math.round(Math.min(w, h) * 0.028 * playerScale)), lines = String(t.text || '').split('\n'), lh = fs * 1.28; tctx.save(); tctx.font = `700 ${fs}px Inter, sans-serif`; const bw = Math.max(...lines.map(l => tctx.measureText(l).width), 20) + 20, bh = lines.length * lh + 12; tctx.fillStyle = pitchTheme === 'white' ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.85)'; tctx.strokeStyle = t.color; tctx.lineWidth = 1.4; tctx.beginPath(); tctx.roundRect(x - bw / 2, y - bh / 2, bw, bh, 6); tctx.fill(); tctx.stroke(); tctx.fillStyle = t.color; tctx.textAlign = 'center'; tctx.textBaseline = 'middle'; lines.forEach((l, i) => tctx.fillText(l, x, y - ((lines.length - 1) * lh) / 2 + i * lh)); tctx.restore(); }
+        function drawPlayer(tctx, p, w, h) { const x = p.x * w, y = p.y * h, r = getPlayerRadius(w, h); tctx.save(); tctx.beginPath(); tctx.arc(x, y, r, 0, Math.PI * 2); tctx.fillStyle = p.team === 'A' ? '#facc15' : '#dc2626'; tctx.fill(); tctx.lineWidth = 2; tctx.strokeStyle = p.team === 'A' ? '#172554' : '#ffffff'; tctx.stroke(); tctx.fillStyle = p.team === 'A' ? '#172554' : '#ffffff'; tctx.font = `800 ${Math.round(r * 0.92)}px Inter, sans-serif`; tctx.textAlign = 'center'; tctx.textBaseline = 'middle'; tctx.fillText(p.label, x, y + 0.5); if (p.name) { tctx.font = `700 ${Math.max(9, Math.round(r * 0.58))}px Inter, sans-serif`; tctx.fillStyle = pitchTheme === 'white' ? '#0f172a' : '#f8fafc'; tctx.fillText(p.name, x, y + r + 11); } tctx.restore(); }
+        function drawBall(tctx, b, w, h) { const x = b.x * w, y = b.y * h, r = getBallRadius(w, h); tctx.save(); tctx.beginPath(); tctx.arc(x, y, r, 0, Math.PI * 2); tctx.fillStyle = '#ffffff'; tctx.fill(); tctx.lineWidth = 1.6; tctx.strokeStyle = '#0f172a'; tctx.stroke(); tctx.restore(); }
         function renderToContext(tctx, w, h) {
-            drawPitch(tctx, w, h);
-            const lw = Math.max(2.5, Math.min(w, h) * 0.006);
-            state.drawings.forEach(d => {
-                if (d.type === 'pass') drawArrow(tctx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, false, lw);
-                else if (d.type === 'run') drawArrow(tctx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, true, lw);
-                else if (d.type === 'curve') drawCurvedArrow(tctx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, lw, d.dir || 1);
-                else if (d.type === 'rect') drawRectZone(tctx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, lw);
-                else if (d.type === 'circle') drawCircleZone(tctx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, lw);
-                else if (d.type === 'draw') drawFreehand(tctx, d.points, d.color, w, h, lw);
-            });
-            if (tempDrawing) {
-                if (tempDrawing.type === 'pass') drawArrow(tctx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, false, lw);
-                else if (tempDrawing.type === 'run') drawArrow(tctx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, true, lw);
-                else if (tempDrawing.type === 'curve') drawCurvedArrow(tctx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, lw, tempDrawing.dir || 1);
-                else if (tempDrawing.type === 'rect') drawRectZone(tctx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, lw);
-                else if (tempDrawing.type === 'circle') drawCircleZone(tctx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, lw);
-                else if (tempDrawing.type === 'draw') drawFreehand(tctx, tempDrawing.points, tempDrawing.color, w, h, lw);
-            }
-            (state.equip || []).forEach(i => drawEquip(tctx, i, w, h));
-            state.players.forEach(p => drawPlayer(tctx, p, w, h));
-            state.balls.forEach(b => drawBall(tctx, b, w, h));
-            (state.texts || []).forEach(t => drawTextItem(tctx, t, w, h));
+            drawPitch(tctx, w, h); const lw = Math.max(2.5, Math.min(w, h) * 0.006);
+            state.drawings.forEach(d => { if (d.type === 'pass') drawArrow(tctx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, false, lw); else if (d.type === 'run') drawArrow(tctx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, true, lw); else if (d.type === 'curve') drawCurvedArrow(tctx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, lw, d.dir || 1); else if (d.type === 'rect') drawRectZone(tctx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, lw); else if (d.type === 'circle') drawCircleZone(tctx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, lw); else if (d.type === 'draw') drawFreehand(tctx, d.points, d.color, w, h, lw); });
+            if (tempDrawing) { if (tempDrawing.type === 'pass') drawArrow(tctx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, false, lw); else if (tempDrawing.type === 'run') drawArrow(tctx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, true, lw); else if (tempDrawing.type === 'curve') drawCurvedArrow(tctx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, lw, tempDrawing.dir || 1); else if (tempDrawing.type === 'rect') drawRectZone(tctx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, lw); else if (tempDrawing.type === 'circle') drawCircleZone(tctx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, lw); else if (tempDrawing.type === 'draw') drawFreehand(tctx, tempDrawing.points, tempDrawing.color, w, h, lw); }
+            (state.equip || []).forEach(i => drawEquip(tctx, i, w, h)); state.players.forEach(p => drawPlayer(tctx, p, w, h)); state.balls.forEach(b => drawBall(tctx, b, w, h)); (state.texts || []).forEach(t => drawTextItem(tctx, t, w, h));
         }
-
-        function render() {
-            ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
-            ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, viewWidth, viewHeight);
-            ctx.save(); ctx.translate(panX, panY); ctx.scale(viewZoom, viewZoom);
-            renderToContext(ctx, viewWidth, viewHeight);
-            ctx.restore();
-        }
-
-        function getPointerNormPos(e) {
-            const rect = canvas.getBoundingClientRect();
-            const px = (e.clientX - rect.left - panX) / viewZoom, py = (e.clientY - rect.top - panY) / viewZoom;
-            return { x: Math.max(0.01, Math.min(0.99, px / viewWidth)), y: Math.max(0.01, Math.min(0.99, py / viewHeight)), px, py };
-        }
+        function render() { ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0); ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, viewWidth, viewHeight); ctx.save(); ctx.translate(panX, panY); ctx.scale(viewZoom, viewZoom); renderToContext(ctx, viewWidth, viewHeight); ctx.restore(); }
+        function getPointerNormPos(e) { const rect = canvas.getBoundingClientRect(), px = (e.clientX - rect.left - panX) / viewZoom, py = (e.clientY - rect.top - panY) / viewZoom; return { x: Math.max(0.01, Math.min(0.99, px / viewWidth)), y: Math.max(0.01, Math.min(0.99, py / viewHeight)), px, py }; }
         function findHitBall(px, py) { const r = getBallRadius(viewWidth, viewHeight) + 8; return [...state.balls].reverse().find(b => Math.hypot(b.x * viewWidth - px, b.y * viewHeight - py) <= r) || null; }
         function findHitPlayer(px, py) { const r = getPlayerRadius(viewWidth, viewHeight) + 5; return [...state.players].reverse().find(p => Math.hypot(p.x * viewWidth - px, p.y * viewHeight - py) <= r) || null; }
         function findHitEquip(px, py) { const r = Math.max(12, 20 * equipScale); return [...(state.equip || [])].reverse().find(i => Math.hypot(i.x * viewWidth - px, i.y * viewHeight - py) <= r) || null; }
@@ -1564,50 +1211,16 @@
         function getNextPlayerNumber(team) { const nums = state.players.filter(p => p.team === team).map(p => parseInt(p.label, 10)).filter(n => !isNaN(n)); for (let i = 1; i <= 11; i++) if (!nums.includes(i)) return String(i); return String((nums.length ? Math.max(...nums) : 0) + 1); }
 
         function setupPointerEvents() {
-            canvas.addEventListener('wheel', (e) => {
-                e.preventDefault();
-                const rect = canvas.getBoundingClientRect();
-                setZoomAt(viewZoom + (e.deltaY < 0 ? 0.15 : -0.15), e.clientX - rect.left, e.clientY - rect.top);
-            }, { passive: false });
-
+            canvas.addEventListener('wheel', (e) => { e.preventDefault(); const rect = canvas.getBoundingClientRect(); setZoomAt(viewZoom + (e.deltaY < 0 ? 0.15 : -0.15), e.clientX - rect.left, e.clientY - rect.top); }, { passive: false });
             canvas.addEventListener('pointerdown', (e) => {
-                e.preventDefault();
-                canvas.setPointerCapture(e.pointerId);
-                activePointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
-                if (activePointers.size === 2) {
-                    isPointerDown = false; activeDragItem = null; tempDrawing = null; panStart = null;
-                    const pts = [...activePointers.values()];
-                    lastPinchDist = Math.hypot(pts[1].clientX - pts[0].clientX, pts[1].clientY - pts[0].clientY);
-                    lastPinchCenter = { x: (pts[0].clientX + pts[1].clientX) / 2, y: (pts[0].clientY + pts[1].clientY) / 2 };
-                    return;
-                }
-                isPointerDown = true; didDragMove = false;
-                const pos = getPointerNormPos(e);
-
-                if (currentTool === 'pan' || spacePanActive || e.button === 1) {
-                    panStart = { x: e.clientX - panX, y: e.clientY - panY };
-                    canvas.style.cursor = 'grabbing';
-                    return;
-                }
-
+                e.preventDefault(); canvas.setPointerCapture(e.pointerId); activePointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+                if (activePointers.size === 2) { isPointerDown = false; activeDragItem = null; tempDrawing = null; panStart = null; const pts = [...activePointers.values()]; lastPinchDist = Math.hypot(pts[1].clientX - pts[0].clientX, pts[1].clientY - pts[0].clientY); lastPinchCenter = { x: (pts[0].clientX + pts[1].clientX) / 2, y: (pts[0].clientY + pts[1].clientY) / 2 }; return; }
+                isPointerDown = true; didDragMove = false; const pos = getPointerNormPos(e);
+                if (currentTool === 'pan' || spacePanActive || e.button === 1) { panStart = { x: e.clientX - panX, y: e.clientY - panY }; canvas.style.cursor = 'grabbing'; return; }
                 if (currentTool === 'select') {
-                    const hitText = findHitText(pos.px, pos.py);
-                    if (hitText) {
-                        activeDragItem = { kind: 'text', item: hitText, ox: hitText.x - pos.x, oy: hitText.y - pos.y };
-                        const now = Date.now();
-                        if (lastTapInfo.id === hitText.id && now - lastTapInfo.time < 350) { activeDragItem = null; isPointerDown = false; openTextModal(hitText); }
-                        else lastTapInfo = { id: hitText.id, time: now };
-                        return;
-                    }
+                    const hitText = findHitText(pos.px, pos.py); if (hitText) { activeDragItem = { kind: 'text', item: hitText, ox: hitText.x - pos.x, oy: hitText.y - pos.y }; const now = Date.now(); if (lastTapInfo.id === hitText.id && now - lastTapInfo.time < 350) { activeDragItem = null; isPointerDown = false; openTextModal(hitText); } else lastTapInfo = { id: hitText.id, time: now }; return; }
                     const hitBall = findHitBall(pos.px, pos.py); if (hitBall) { activeDragItem = { kind: 'ball', item: hitBall, ox: hitBall.x - pos.x, oy: hitBall.y - pos.y }; return; }
-                    const hitPlayer = findHitPlayer(pos.px, pos.py);
-                    if (hitPlayer) {
-                        activeDragItem = { kind: 'player', item: hitPlayer, ox: hitPlayer.x - pos.x, oy: hitPlayer.y - pos.y };
-                        const now = Date.now();
-                        if (lastTapInfo.id === hitPlayer.id && now - lastTapInfo.time < 350) { activeDragItem = null; isPointerDown = false; openEditModal(hitPlayer); }
-                        else lastTapInfo = { id: hitPlayer.id, time: now };
-                        return;
-                    }
+                    const hitPlayer = findHitPlayer(pos.px, pos.py); if (hitPlayer) { activeDragItem = { kind: 'player', item: hitPlayer, ox: hitPlayer.x - pos.x, oy: hitPlayer.y - pos.y }; const now = Date.now(); if (lastTapInfo.id === hitPlayer.id && now - lastTapInfo.time < 350) { activeDragItem = null; isPointerDown = false; openEditModal(hitPlayer); } else lastTapInfo = { id: hitPlayer.id, time: now }; return; }
                     const hitEquip = findHitEquip(pos.px, pos.py); if (hitEquip) { activeDragItem = { kind: 'equip', item: hitEquip, ox: hitEquip.x - pos.x, oy: hitEquip.y - pos.y }; return; }
                     if (viewZoom > 1.0) panStart = { x: e.clientX - panX, y: e.clientY - panY };
                 } else if (currentTool === 'text') { pendingTextPos = { x: pos.x, y: pos.y }; isPointerDown = false; openTextModal(null); }
@@ -1618,23 +1231,10 @@
                 else if (currentTool === 'draw') tempDrawing = { id: Date.now() + Math.random(), type: 'draw', color: strokeColor, points: [{ x: pos.x, y: pos.y }] };
                 else if (currentTool === 'erase') eraseAt(pos.px, pos.py);
             });
-
             canvas.addEventListener('pointermove', (e) => {
                 if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
-                if (activePointers.size === 2) {
-                    e.preventDefault();
-                    const pts = [...activePointers.values()];
-                    const dist = Math.hypot(pts[1].clientX - pts[0].clientX, pts[1].clientY - pts[0].clientY);
-                    const center = { x: (pts[0].clientX + pts[1].clientX) / 2, y: (pts[0].clientY + pts[1].clientY) / 2 };
-                    if (lastPinchDist && lastPinchCenter) {
-                        const rect = canvas.getBoundingClientRect();
-                        setZoomAt(viewZoom * (dist / lastPinchDist), center.x - rect.left, center.y - rect.top, center.x - lastPinchCenter.x, center.y - lastPinchCenter.y);
-                    }
-                    lastPinchDist = dist; lastPinchCenter = center;
-                    return;
-                }
-                if (!isPointerDown) return;
-                e.preventDefault();
+                if (activePointers.size === 2) { e.preventDefault(); const pts = [...activePointers.values()], dist = Math.hypot(pts[1].clientX - pts[0].clientX, pts[1].clientY - pts[0].clientY), center = { x: (pts[0].clientX + pts[1].clientX) / 2, y: (pts[0].clientY + pts[1].clientY) / 2 }; if (lastPinchDist && lastPinchCenter) { const rect = canvas.getBoundingClientRect(); setZoomAt(viewZoom * (dist / lastPinchDist), center.x - rect.left, center.y - rect.top, center.x - lastPinchCenter.x, center.y - lastPinchCenter.y); } lastPinchDist = dist; lastPinchCenter = center; return; }
+                if (!isPointerDown) return; e.preventDefault();
                 if (panStart) { panX = e.clientX - panStart.x; panY = e.clientY - panStart.y; clampPan(); render(); return; }
                 const pos = getPointerNormPos(e);
                 if (currentTool === 'select' && activeDragItem) { activeDragItem.item.x = Math.max(0.02, Math.min(0.98, pos.x + activeDragItem.ox)); activeDragItem.item.y = Math.max(0.02, Math.min(0.98, pos.y + activeDragItem.oy)); didDragMove = true; render(); }
@@ -1642,52 +1242,33 @@
                 else if (tempDrawing && tempDrawing.type === 'draw') { const last = tempDrawing.points[tempDrawing.points.length - 1]; if (Math.hypot(pos.x - last.x, pos.y - last.y) > 0.004) { tempDrawing.points.push({ x: pos.x, y: pos.y }); render(); } }
                 else if (currentTool === 'erase') eraseAt(pos.px, pos.py);
             });
-
             const endPointer = (e) => {
                 if (e && activePointers.has(e.pointerId)) activePointers.delete(e.pointerId);
                 if (activePointers.size < 2) { lastPinchDist = null; lastPinchCenter = null; }
-                if (!isPointerDown) return;
-                isPointerDown = false; panStart = null;
-                canvas.style.cursor = (currentTool === 'pan' || spacePanActive) ? 'grab' : 'default';
-                if (activeDragItem && didDragMove) pushHistory();
-                activeDragItem = null;
-                if (tempDrawing) {
-                    if (['pass', 'run', 'curve', 'rect', 'circle'].includes(tempDrawing.type) && Math.hypot((tempDrawing.x2 - tempDrawing.x1) * viewWidth, (tempDrawing.y2 - tempDrawing.y1) * viewHeight) > 8) { state.drawings.push(tempDrawing); pushHistory(); }
-                    else if (tempDrawing.type === 'draw' && tempDrawing.points.length > 1) { state.drawings.push(tempDrawing); pushHistory(); }
-                    tempDrawing = null;
-                }
+                if (!isPointerDown) return; isPointerDown = false; panStart = null; canvas.style.cursor = (currentTool === 'pan' || spacePanActive) ? 'grab' : 'default';
+                if (activeDragItem && didDragMove) pushHistory(); activeDragItem = null;
+                if (tempDrawing) { if (['pass', 'run', 'curve', 'rect', 'circle'].includes(tempDrawing.type) && Math.hypot((tempDrawing.x2 - tempDrawing.x1) * viewWidth, (tempDrawing.y2 - tempDrawing.y1) * viewHeight) > 8) { state.drawings.push(tempDrawing); pushHistory(); } else if (tempDrawing.type === 'draw' && tempDrawing.points.length > 1) { state.drawings.push(tempDrawing); pushHistory(); } tempDrawing = null; }
                 render();
             };
-            canvas.addEventListener('pointerup', endPointer);
-            canvas.addEventListener('pointercancel', endPointer);
+            canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
         }
 
-        function eraseAt(px, py) {
-            const ht = findHitText(px, py); if (ht) { state.texts = state.texts.filter(t => t.id !== ht.id); pushHistory(); render(); return; }
-            const hb = findHitBall(px, py); if (hb) { state.balls = state.balls.filter(b => b.id !== hb.id); pushHistory(); render(); return; }
-            const hp = findHitPlayer(px, py); if (hp) { state.players = state.players.filter(p => p.id !== hp.id); pushHistory(); render(); return; }
-            const he = findHitEquip(px, py); if (he) { state.equip = state.equip.filter(i => i.id !== he.id); pushHistory(); render(); }
-        }
-
+        function eraseAt(px, py) { const ht = findHitText(px, py); if (ht) { state.texts = state.texts.filter(t => t.id !== ht.id); pushHistory(); render(); return; } const hb = findHitBall(px, py); if (hb) { state.balls = state.balls.filter(b => b.id !== hb.id); pushHistory(); render(); return; } const hp = findHitPlayer(px, py); if (hp) { state.players = state.players.filter(p => p.id !== hp.id); pushHistory(); render(); return; } const he = findHitEquip(px, py); if (he) { state.equip = state.equip.filter(i => i.id !== he.id); pushHistory(); render(); } }
         function openTextModal(item) { editingTextId = item ? item.id : null; document.getElementById('textLabelInput').value = item ? item.text : ''; document.getElementById('btnDeleteText').classList.toggle('hidden', !item); document.getElementById('textModal').classList.remove('hidden'); }
         function closeTextModal() { editingTextId = null; pendingTextPos = null; document.getElementById('textModal').classList.add('hidden'); }
         function saveTextLabel() { const v = document.getElementById('textLabelInput').value.trim(); if (v) { if (editingTextId !== null) { const t = state.texts.find(x => x.id === editingTextId); if (t) t.text = v; } else if (pendingTextPos) state.texts.push({ id: Date.now() + Math.random(), text: v, color: strokeColor, x: pendingTextPos.x, y: pendingTextPos.y }); pushHistory(); render(); } closeTextModal(); }
         function deleteEditingText() { if (editingTextId !== null) { state.texts = state.texts.filter(t => t.id !== editingTextId); pushHistory(); render(); } closeTextModal(); }
-
         function openNotesModal() { document.getElementById('notesTitleInput').value = notesData.title || ''; document.getElementById('notesBodyInput').value = notesData.body || ''; document.getElementById('includeNotesOnExport').checked = !!notesData.includeOnExport; document.getElementById('notesModal').classList.remove('hidden'); }
         function closeNotesModal() { document.getElementById('notesModal').classList.add('hidden'); }
         function saveNotes() { notesData = { title: document.getElementById('notesTitleInput').value.trim(), body: document.getElementById('notesBodyInput').value, includeOnExport: document.getElementById('includeNotesOnExport').checked }; closeNotesModal(); }
         function exportNotesPagePNG() { const off = document.createElement('canvas'); off.width = 1240; off.height = 1754; const octx = off.getContext('2d'); octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, 1240, 1754); octx.fillStyle = '#0f172a'; octx.font = '800 36px Inter, sans-serif'; octx.fillText(notesData.title || 'Notatki', 70, 90); octx.font = '500 26px Inter, sans-serif'; (notesData.body || '').split('\n').forEach((l, i) => octx.fillText(l, 70, 170 + i * 40)); const a = document.createElement('a'); a.download = `notatki_${todayISO()}.png`; a.href = off.toDataURL('image/png'); a.click(); }
-
         function openEditModal(p) { editingPlayerId = p.id; document.getElementById('editNumberInput').value = p.label || ''; document.getElementById('editNameInput').value = p.name || ''; document.getElementById('editModal').classList.remove('hidden'); }
         function closeEditModal() { editingPlayerId = null; document.getElementById('editModal').classList.add('hidden'); }
         function savePlayerNumber() { const p = state.players.find(x => x.id === editingPlayerId); if (p) { const v = document.getElementById('editNumberInput').value.trim().toUpperCase(); if (v) p.label = v; p.name = document.getElementById('editNameInput').value.trim(); pushHistory(); render(); } closeEditModal(); }
         function deleteEditingPlayer() { state.players = state.players.filter(p => p.id !== editingPlayerId); pushHistory(); render(); closeEditModal(); }
-
         function openClearModal() { document.getElementById('clearModal').classList.remove('hidden'); }
         function closeClearModal() { document.getElementById('clearModal').classList.add('hidden'); }
         function confirmClearAll() { state = { players: [], balls: [], equip: [], texts: [], drawings: [] }; pushHistory(); render(); closeClearModal(); }
-
         function openLibraryModal() { syncLibraryFolderSelects(); renderLibraryList(); document.getElementById('libraryModal').classList.remove('hidden'); }
         function closeLibraryModal() { document.getElementById('libraryModal').classList.add('hidden'); }
         function syncLibraryFolderSelects() { const folders = readLibraryFolders(), opts = '<option value="">Bez folderu</option>' + folders.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`).join(''); document.getElementById('libSaveFolder').innerHTML = opts; document.getElementById('libFilterFolder').innerHTML = '<option value="ALL">Wszystkie foldery</option><option value="NONE">Bez folderu</option>' + folders.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`).join(''); }
@@ -1699,23 +1280,13 @@
         function deleteProjectFromLibrary(id) { writeLibrary(readLibrary().filter(x => x.id !== id)); renderLibraryList(); }
         function exportLibraryJSON() { const blob = new Blob([JSON.stringify({ version: 4, libraryFolders: readLibraryFolders(), library: readLibrary(), training: readTrainingStore(), matches: readMatches() }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob), a = document.createElement('a'); a.download = `pakiet_${todayISO()}.json`; a.href = url; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
         function importLibraryJSON(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(String(r.result)); if (Array.isArray(d.libraryFolders)) writeLibraryFolders(d.libraryFolders); if (Array.isArray(d.library)) writeLibrary(d.library); if (d.training) writeTrainingStore(d.training); if (Array.isArray(d.matches)) writeMatches(d.matches); syncLibraryFolderSelects(); renderLibraryList(); updateNavBadges(); showToast('Zaimportowano'); } catch { showToast('Błędny plik .JSON'); } }; r.readAsText(f); e.target.value = ''; }
-
-        function exportPNG() {
-            const off = document.createElement('canvas'); off.width = Math.round(viewWidth * 2); off.height = Math.round(viewHeight * 2);
-            const octx = off.getContext('2d'); octx.setTransform(2, 0, 0, 2, 0, 0); renderToContext(octx, viewWidth, viewHeight);
-            const a = document.createElement('a'); a.download = `tablica_${todayISO()}.png`; a.href = off.toDataURL('image/png'); a.click();
-            if (notesData.includeOnExport && (notesData.body || notesData.title)) setTimeout(exportNotesPagePNG, 300); else showToast('Zapisano PNG');
-        }
+        function exportPNG() { const off = document.createElement('canvas'); off.width = Math.round(viewWidth * 2); off.height = Math.round(viewHeight * 2); const octx = off.getContext('2d'); octx.setTransform(2, 0, 0, 2, 0, 0); renderToContext(octx, viewWidth, viewHeight); const a = document.createElement('a'); a.download = `tablica_${todayISO()}.png`; a.href = off.toDataURL('image/png'); a.click(); if (notesData.includeOnExport && (notesData.body || notesData.title)) setTimeout(exportNotesPagePNG, 300); else showToast('Zapisano PNG'); }
 
         function setupKeyboardShortcuts() {
             window.addEventListener('keydown', (e) => {
+                if (workspace !== 'board') return;
                 const tag = document.activeElement?.tagName;
-                const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-                if (workspace === 'analysis' && !isTyping) {
-                    if (EVENT_SHORTCUTS[e.code]) { e.preventDefault(); logMatchEvent(EVENT_SHORTCUTS[e.code]); return; }
-                    if (e.code === 'Backspace') { e.preventDefault(); undoLastMatchEvent(); return; }
-                }
-                if (workspace !== 'board' || isTyping) return;
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
                 if (e.code === 'Space') { spacePanActive = true; canvas.style.cursor = 'grab'; }
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
                 else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
