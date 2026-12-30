@@ -144,7 +144,7 @@
                     </svg>
                 </button>
             </div>
-            <button onclick="openLibraryModal()" title="Lokalna biblioteka zapisanych ćwiczeń"
+            <button onclick="openLibraryModal()" title="Lokalna biblioteka zapisanych ćwiczeń i folderów"
                 class="tool-btn px-2.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-500/40 text-indigo-300 font-bold text-xs flex items-center gap-1.5">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
@@ -474,22 +474,38 @@
     </div>
 
     <div id="libraryModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg p-5 shadow-2xl flex flex-col max-h-[90vh]">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xl p-5 shadow-2xl flex flex-col max-h-[92vh]">
             <div class="flex items-center justify-between mb-3">
                 <div>
-                    <h3 class="text-base font-bold text-white">Biblioteka (zapis lokalny)</h3>
-                    <p class="text-xs text-slate-400">Ćwiczenia + eksport/import całego pakietu (biblioteka, kadra, grupy, dzienniki).</p>
+                    <h3 class="text-base font-bold text-white">Biblioteka i foldery (zapis lokalny)</h3>
+                    <p class="text-xs text-slate-400">Porządkuj ćwiczenia i tablice w folderach (np. Siłowe, Taktyczne, SFG).</p>
                 </div>
                 <button onclick="closeLibraryModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white font-bold">×</button>
             </div>
 
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 mb-3 flex flex-col sm:flex-row gap-2">
-                <input id="libSaveName" type="text" placeholder="Nazwa ćwiczenia / schematu..."
-                    class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-semibold text-white focus:outline-none focus:border-indigo-500" />
-                <button onclick="saveProjectToLibrary()" class="px-4 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs shrink-0">Zapisz obecne</button>
+            <!-- Tworzenie folderu -->
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 mb-2.5 flex flex-col sm:flex-row gap-2">
+                <input id="newFolderName" type="text" placeholder="Nowy folder (np. Treningi siłowe, Taktyka)..."
+                    class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs font-semibold text-white focus:outline-none focus:border-emerald-500" />
+                <button onclick="createLibraryFolder()" class="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shrink-0">+ Folder</button>
             </div>
 
-            <div id="libraryList" class="flex-1 min-h-[140px] overflow-y-auto space-y-2 mb-3 pr-1"></div>
+            <!-- Zapis obecnego ćwiczenia -->
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 mb-3 flex flex-col sm:flex-row gap-2">
+                <input id="libSaveName" type="text" placeholder="Nazwa ćwiczenia / schematu..."
+                    class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs font-semibold text-white focus:outline-none focus:border-indigo-500" />
+                <select id="libSaveFolder" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500"></select>
+                <button onclick="saveProjectToLibrary()" class="px-4 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs shrink-0">Zapisz</button>
+            </div>
+
+            <!-- Filtr folderów + zarządzanie aktywnym folderem -->
+            <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                <label class="text-[11px] font-semibold text-slate-400">Folder:</label>
+                <select id="libFilterFolder" onchange="renderLibraryList()" class="flex-1 min-w-[160px] px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-emerald-300"></select>
+                <button id="btnDeleteActiveFolder" onclick="deleteActiveFolder()" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold">Usuń folder</button>
+            </div>
+
+            <div id="libraryList" class="flex-1 min-h-[150px] overflow-y-auto space-y-2 mb-3 pr-1"></div>
 
             <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800">
                 <button onclick="exportPDF()" class="px-3 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-300 font-semibold text-xs">Zapisz PDF</button>
@@ -582,6 +598,8 @@
         };
 
         const TRAINING_KEY = 'tablica_taktyczna_training_v1';
+        const LIB_KEY = 'tablica_taktyczna_library_v1';
+        const LIB_FOLDERS_KEY = 'tablica_taktyczna_library_folders_v1';
 
         function defaultTrainingStore() {
             return { players: [], groups: [], groupHistory: [] };
@@ -609,6 +627,46 @@
                 showToast('Brak miejsca w pamięci przeglądarki');
             }
             updateNavBadge();
+        }
+
+        function readLibraryFolders() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(LIB_FOLDERS_KEY) || '[]');
+                return Array.isArray(raw) ? raw.filter(f => f && f.id && f.name) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function writeLibraryFolders(folders) {
+            try {
+                localStorage.setItem(LIB_FOLDERS_KEY, JSON.stringify(folders));
+            } catch (e) {
+                showToast('Brak miejsca w pamięci');
+            }
+        }
+
+        function readLibrary() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(LIB_KEY) || '[]');
+                if (Array.isArray(raw)) {
+                    return raw.map(item => ({ ...item, folderId: item.folderId || null }));
+                }
+                if (raw && Array.isArray(raw.items)) {
+                    return raw.items.map(item => ({ ...item, folderId: item.folderId || null }));
+                }
+                return [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function writeLibrary(items) {
+            try {
+                localStorage.setItem(LIB_KEY, JSON.stringify(items));
+            } catch (e) {
+                showToast('Brak miejsca w pamięci');
+            }
         }
 
         function todayISO() { return new Date().toISOString().slice(0, 10); }
@@ -913,15 +971,9 @@
         }
 
         function exportIndividualExcel() {
-            if (typeof XLSX === 'undefined') {
-                showToast('Biblioteka Excel ładuje się — sprawdź internet');
-                return;
-            }
+            if (typeof XLSX === 'undefined') { showToast('Biblioteka Excel ładuje się — sprawdź internet'); return; }
             const store = readTrainingStore();
-            if (!store.players.length) {
-                showToast('Brak zawodników do wyeksportowania');
-                return;
-            }
+            if (!store.players.length) { showToast('Brak zawodników do wyeksportowania'); return; }
 
             const detailRows = [];
             const summaryRows = [];
@@ -943,53 +995,30 @@
 
                 if (!logs.length) {
                     detailRows.push({
-                        'Nr': p.number || '',
-                        'Zawodnik': p.name || '',
-                        'Pozycja': p.position || '',
-                        'Data': 'Brak wpisu',
-                        'Forma': '',
-                        'Nad czym była praca': '',
-                        'Efekt': '',
-                        'Kolejne zalecenia': '',
-                        'Dni temu': '—',
-                        'Status kropki': meta.statusText
+                        'Nr': p.number || '', 'Zawodnik': p.name || '', 'Pozycja': p.position || '',
+                        'Data': 'Brak wpisu', 'Forma': '', 'Nad czym była praca': '', 'Efekt': '',
+                        'Kolejne zalecenia': '', 'Dni temu': '—', 'Status kropki': meta.statusText
                     });
                 } else {
                     logs.forEach(log => {
-                        const d = daysSince(log.date);
                         detailRows.push({
-                            'Nr': p.number || '',
-                            'Zawodnik': p.name || '',
-                            'Pozycja': p.position || '',
-                            'Data': log.date || '',
-                            'Forma': log.mode || '',
-                            'Nad czym była praca': log.focus || '',
-                            'Efekt': log.result || '',
-                            'Kolejne zalecenia': log.nextSteps || '',
-                            'Dni temu': d ?? '—',
-                            'Status kropki': meta.statusText
+                            'Nr': p.number || '', 'Zawodnik': p.name || '', 'Pozycja': p.position || '',
+                            'Data': log.date || '', 'Forma': log.mode || '', 'Nad czym była praca': log.focus || '',
+                            'Efekt': log.result || '', 'Kolejne zalecenia': log.nextSteps || '',
+                            'Dni temu': daysSince(log.date) ?? '—', 'Status kropki': meta.statusText
                         });
                     });
                 }
             });
 
             const wb = XLSX.utils.book_new();
-            const wsDetails = XLSX.utils.json_to_sheet(detailRows);
             const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
-
-            wsDetails['!cols'] = [
-                { wch: 6 }, { wch: 24 }, { wch: 10 }, { wch: 12 }, { wch: 18 },
-                { wch: 36 }, { wch: 28 }, { wch: 28 }, { wch: 10 }, { wch: 22 }
-            ];
-            wsSummary['!cols'] = [
-                { wch: 6 }, { wch: 24 }, { wch: 10 }, { wch: 28 }, { wch: 14 }, { wch: 18 }, { wch: 24 }
-            ];
-
+            const wsDetails = XLSX.utils.json_to_sheet(detailRows);
+            wsDetails['!cols'] = [{ wch: 6 }, { wch: 24 }, { wch: 10 }, { wch: 12 }, { wch: 18 }, { wch: 36 }, { wch: 28 }, { wch: 28 }, { wch: 10 }, { wch: 22 }];
+            wsSummary['!cols'] = [{ wch: 6 }, { wch: 24 }, { wch: 10 }, { wch: 28 }, { wch: 14 }, { wch: 18 }, { wch: 24 }];
             XLSX.utils.book_append_sheet(wb, wsSummary, 'Podsumowanie kadry');
             XLSX.utils.book_append_sheet(wb, wsDetails, 'Treningi indywidualne');
-
-            const fileName = `raport_treningi_indywidualne_${todayISO()}.xlsx`;
-            XLSX.writeFile(wb, fileName);
+            XLSX.writeFile(wb, `raport_treningi_indywidualne_${todayISO()}.xlsx`);
             showToast('Pobrano raport Excel (.xlsx)');
         }
 
@@ -1222,13 +1251,7 @@
         function togglePlayAnimation() { isAnimating ? stopAnimation() : playSequence(); }
 
         function pickVideoMimeType() {
-            const candidates = [
-                'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-                'video/mp4',
-                'video/webm;codecs=vp9',
-                'video/webm;codecs=vp8',
-                'video/webm'
-            ];
+            const candidates = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
             return candidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
         }
 
@@ -1241,8 +1264,7 @@
             const mimeType = pickVideoMimeType();
             const isMp4 = mimeType.includes('mp4');
             const ext = isMp4 ? 'mp4' : 'webm';
-            const options = mimeType ? { mimeType } : {};
-            const recorder = new MediaRecorder(stream, options);
+            const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : {});
             const chunks = [];
             recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
             recorder.onstop = () => {
@@ -1260,22 +1282,16 @@
         }
 
         function exportPDF() {
-            if (!window.jspdf || !window.jspdf.jsPDF) {
-                showToast('Biblioteka PDF ładuje się — sprawdź internet');
-                return;
-            }
+            if (!window.jspdf || !window.jspdf.jsPDF) { showToast('Biblioteka PDF ładuje się — sprawdź internet'); return; }
             saveCurrentFrame();
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-            const pageW = doc.internal.pageSize.getWidth();
-            const pageH = doc.internal.pageSize.getHeight();
+            const pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight();
             const title = (notesData.title || 'Schemat taktyczny').trim();
             const backupState = cloneState(state);
 
-            const exportScale = 2;
-            const off = document.createElement('canvas');
-            off.width = Math.round(viewWidth * exportScale);
-            off.height = Math.round(viewHeight * exportScale);
+            const exportScale = 2, off = document.createElement('canvas');
+            off.width = Math.round(viewWidth * exportScale); off.height = Math.round(viewHeight * exportScale);
             const octx = off.getContext('2d');
 
             frames.forEach((f, idx) => {
@@ -1285,46 +1301,28 @@
                 renderToContext(octx, viewWidth, viewHeight);
                 const imgData = off.toDataURL('image/png');
 
-                doc.setFillColor(15, 23, 42);
-                doc.rect(0, 0, pageW, 14, 'F');
-                doc.setTextColor(255, 255, 255);
-                doc.setFontSize(11);
-                doc.setFont('helvetica', 'bold');
+                doc.setFillColor(15, 23, 42); doc.rect(0, 0, pageW, 14, 'F');
+                doc.setTextColor(255, 255, 255); doc.setFontSize(11); doc.setFont('helvetica', 'bold');
                 doc.text(`${title}  |  Klatka ${idx + 1} / ${frames.length}`, 10, 9);
-                doc.setFont('helvetica', 'normal');
-                doc.setFontSize(9);
-                doc.text(todayISO(), pageW - 28, 9);
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(todayISO(), pageW - 28, 9);
 
-                const availW = pageW - 20;
-                const availH = pageH - 26;
+                const availW = pageW - 20, availH = pageH - 26;
                 const ratio = Math.min(availW / viewWidth, availH / viewHeight);
-                const imgW = viewWidth * ratio;
-                const imgH = viewHeight * ratio;
-                const x = (pageW - imgW) / 2;
-                const y = 18 + (availH - imgH) / 2;
-                doc.addImage(imgData, 'PNG', x, y, imgW, imgH);
+                const imgW = viewWidth * ratio, imgH = viewHeight * ratio;
+                doc.addImage(imgData, 'PNG', (pageW - imgW) / 2, 18 + (availH - imgH) / 2, imgW, imgH);
             });
 
             if (notesData.body && notesData.body.trim()) {
                 doc.addPage('a4', 'portrait');
                 const pW = doc.internal.pageSize.getWidth();
-                doc.setFillColor(15, 23, 42);
-                doc.rect(0, 0, pW, 22, 'F');
-                doc.setTextColor(255, 255, 255);
-                doc.setFontSize(14);
-                doc.setFont('helvetica', 'bold');
+                doc.setFillColor(15, 23, 42); doc.rect(0, 0, pW, 22, 'F');
+                doc.setTextColor(255, 255, 255); doc.setFontSize(14); doc.setFont('helvetica', 'bold');
                 doc.text(title || 'Notatki do ćwiczenia', 14, 14);
-
-                doc.setTextColor(30, 41, 59);
-                doc.setFont('helvetica', 'normal');
-                doc.setFontSize(11);
-                const lines = doc.splitTextToSize(notesData.body, pW - 28);
-                doc.text(lines, 14, 34);
+                doc.setTextColor(30, 41, 59); doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
+                doc.text(doc.splitTextToSize(notesData.body, pW - 28), 14, 34);
             }
 
-            state = backupState;
-            render();
-
+            state = backupState; render();
             doc.save(`schematy_taktyczne_${todayISO()}.pdf`);
             showToast('Zapisano plik PDF');
         }
@@ -1725,34 +1723,152 @@
         function closeClearModal() { document.getElementById('clearModal').classList.add('hidden'); }
         function confirmClearAll() { state = { players: [], balls: [], equip: [], texts: [], drawings: [] }; pushHistory(); render(); closeClearModal(); showToast('Tablica wyczyszczona'); }
 
-        const LIB_KEY = 'tablica_taktyczna_library_v1';
-        function readLibrary() { try { const p = JSON.parse(localStorage.getItem(LIB_KEY) || '[]'); return Array.isArray(p) ? p : []; } catch (e) { return []; } }
-        function writeLibrary(items) { try { localStorage.setItem(LIB_KEY, JSON.stringify(items)); } catch (e) { showToast('Brak miejsca w pamięci'); } }
-
-        function openLibraryModal() { const nameInput = document.getElementById('libSaveName'); if (!nameInput.value.trim() && notesData.title) nameInput.value = notesData.title; renderLibraryList(); document.getElementById('libraryModal').classList.remove('hidden'); }
+        function openLibraryModal() {
+            const nameInput = document.getElementById('libSaveName');
+            if (!nameInput.value.trim() && notesData.title) nameInput.value = notesData.title;
+            syncLibraryFolderSelects();
+            renderLibraryList();
+            document.getElementById('libraryModal').classList.remove('hidden');
+        }
         function closeLibraryModal() { document.getElementById('libraryModal').classList.add('hidden'); }
 
+        function syncLibraryFolderSelects(preferredFilter) {
+            const folders = readLibraryFolders();
+            const saveSel = document.getElementById('libSaveFolder');
+            const filterSel = document.getElementById('libFilterFolder');
+            const prevFilter = preferredFilter !== undefined ? preferredFilter : filterSel.value;
+            const prevSave = saveSel.value;
+
+            saveSel.innerHTML = '<option value="">Bez folderu</option>' + folders.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`).join('');
+            if (prevSave && folders.some(f => f.id === prevSave)) saveSel.value = prevSave;
+            else if (prevFilter && prevFilter !== 'ALL' && prevFilter !== 'NONE' && folders.some(f => f.id === prevFilter)) saveSel.value = prevFilter;
+
+            filterSel.innerHTML =
+                '<option value="ALL">Wszystkie foldery</option>' +
+                '<option value="NONE">Bez folderu</option>' +
+                folders.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`).join('');
+            if (prevFilter && (prevFilter === 'ALL' || prevFilter === 'NONE' || folders.some(f => f.id === prevFilter))) {
+                filterSel.value = prevFilter;
+            }
+            updateDeleteFolderButton();
+        }
+
+        function updateDeleteFolderButton() {
+            const val = document.getElementById('libFilterFolder').value;
+            const btn = document.getElementById('btnDeleteActiveFolder');
+            btn.classList.toggle('hidden', !(val && val !== 'ALL' && val !== 'NONE'));
+        }
+
+        function createLibraryFolder() {
+            const input = document.getElementById('newFolderName');
+            const name = input.value.trim();
+            if (!name) { showToast('Wpisz nazwę folderu'); input.focus(); return; }
+            const folders = readLibraryFolders();
+            if (folders.some(f => f.name.toLowerCase() === name.toLowerCase())) { showToast('Folder o tej nazwie już istnieje'); return; }
+            const folder = { id: `fld_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, name };
+            folders.push(folder);
+            writeLibraryFolders(folders);
+            input.value = '';
+            syncLibraryFolderSelects(folder.id);
+            document.getElementById('libSaveFolder').value = folder.id;
+            renderLibraryList();
+            showToast(`Dodano folder: ${name}`);
+        }
+
+        function deleteActiveFolder() {
+            const folderId = document.getElementById('libFilterFolder').value;
+            if (!folderId || folderId === 'ALL' || folderId === 'NONE') return;
+            const folders = readLibraryFolders().filter(f => f.id !== folderId);
+            writeLibraryFolders(folders);
+            const items = readLibrary().map(it => it.folderId === folderId ? { ...it, folderId: null } : it);
+            writeLibrary(items);
+            syncLibraryFolderSelects('ALL');
+            renderLibraryList();
+            showToast('Usunięto folder (ćwiczenia przeniesiono)');
+        }
+
+        function moveProjectToFolder(projectId, folderId) {
+            const items = readLibrary().map(it => it.id === projectId ? { ...it, folderId: folderId || null } : it);
+            writeLibrary(items);
+            renderLibraryList();
+            showToast('Przeniesiono do folderu');
+        }
+
         function renderLibraryList() {
-            const list = document.getElementById('libraryList'), items = readLibrary();
-            if (!items.length) { list.innerHTML = '<div class="text-center text-xs text-slate-500 py-8">Brak zapisanych ćwiczeń.</div>'; return; }
+            updateDeleteFolderButton();
+            const list = document.getElementById('libraryList');
+            const folders = readLibraryFolders();
+            const folderMap = new Map(folders.map(f => [f.id, f.name]));
+            const filterVal = document.getElementById('libFilterFolder').value || 'ALL';
+
+            let items = readLibrary();
+            if (filterVal === 'NONE') items = items.filter(it => !it.folderId);
+            else if (filterVal !== 'ALL') items = items.filter(it => it.folderId === filterVal);
+
+            if (!items.length) { list.innerHTML = '<div class="text-center text-xs text-slate-500 py-8">Brak zapisanych ćwiczeń w tym folderze.</div>'; return; }
             const modeNames = { match: 'Mecz', drill: 'Ćwiczenia', setpiece: 'SFG' };
             list.innerHTML = '';
+
             items.forEach(item => {
-                const row = document.createElement('div'); row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800';
-                row.innerHTML = `<div class="min-w-0"><div class="text-sm font-bold text-white truncate">${escapeHtml(item.name)}</div><div class="text-[11px] text-slate-400">${modeNames[item.appMode] || 'Mecz'} • ${(item.frames && item.frames.length) || 1} kl. • ${escapeHtml(item.date || '')}</div></div>`;
-                const actions = document.createElement('div'); actions.className = 'flex items-center gap-1.5 shrink-0';
-                const loadBtn = document.createElement('button'); loadBtn.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold'; loadBtn.textContent = 'Wczytaj'; loadBtn.onclick = () => loadProjectFromLibrary(item.id);
-                const delBtn = document.createElement('button'); delBtn.className = 'px-2 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-400 text-xs font-bold'; delBtn.textContent = 'Usuń'; delBtn.onclick = () => deleteProjectFromLibrary(item.id);
-                actions.appendChild(loadBtn); actions.appendChild(delBtn); row.appendChild(actions); list.appendChild(row);
+                const row = document.createElement('div');
+                row.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800';
+                const folderName = item.folderId ? (folderMap.get(item.folderId) || 'Folder') : 'Bez folderu';
+
+                const info = document.createElement('div');
+                info.className = 'min-w-0';
+                info.innerHTML = `
+                    <div class="text-sm font-bold text-white truncate">${escapeHtml(item.name)}</div>
+                    <div class="text-[11px] text-slate-400">📁 ${escapeHtml(folderName)} • ${modeNames[item.appMode] || 'Mecz'} • ${(item.frames && item.frames.length) || 1} kl. • ${escapeHtml(item.date || '')}</div>
+                `;
+
+                const actions = document.createElement('div');
+                actions.className = 'flex items-center gap-1.5 shrink-0 flex-wrap';
+
+                const sel = document.createElement('select');
+                sel.className = 'px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-slate-200';
+                sel.innerHTML = '<option value="">Bez folderu</option>' + folders.map(f => `<option value="${escapeHtml(f.id)}" ${f.id === item.folderId ? 'selected' : ''}>${escapeHtml(f.name)}</option>`).join('');
+                sel.onchange = () => moveProjectToFolder(item.id, sel.value);
+
+                const loadBtn = document.createElement('button');
+                loadBtn.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold';
+                loadBtn.textContent = 'Wczytaj';
+                loadBtn.onclick = () => loadProjectFromLibrary(item.id);
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-400 text-xs font-bold';
+                delBtn.textContent = 'Usuń';
+                delBtn.onclick = () => deleteProjectFromLibrary(item.id);
+
+                actions.appendChild(sel);
+                actions.appendChild(loadBtn);
+                actions.appendChild(delBtn);
+                row.appendChild(info);
+                row.appendChild(actions);
+                list.appendChild(row);
             });
         }
 
         function saveProjectToLibrary() {
             const nameInput = document.getElementById('libSaveName'), name = nameInput.value.trim();
             if (!name) { showToast('Wpisz nazwę ćwiczenia'); nameInput.focus(); return; }
-            saveCurrentFrame(); const now = new Date();
-            const record = { id: Date.now() + Math.random(), name, date: `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`, appMode, pitchMode, pitchTheme, playerScale, equipScale, frames: cloneState(frames), notesData: cloneState(notesData) };
-            const items = readLibrary(); items.unshift(record); writeLibrary(items); nameInput.value = ''; renderLibraryList(); showToast('Zapisano w bibliotece');
+            saveCurrentFrame();
+            const folderId = document.getElementById('libSaveFolder').value || null;
+            const now = new Date();
+            const record = {
+                id: Date.now() + Math.random(),
+                name,
+                folderId,
+                date: `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`,
+                appMode, pitchMode, pitchTheme, playerScale, equipScale,
+                frames: cloneState(frames),
+                notesData: cloneState(notesData)
+            };
+            const items = readLibrary();
+            items.unshift(record);
+            writeLibrary(items);
+            nameInput.value = '';
+            renderLibraryList();
+            showToast('Zapisano w bibliotece');
         }
 
         function loadProjectFromLibrary(id) {
@@ -1769,7 +1885,7 @@
         function deleteProjectFromLibrary(id) { writeLibrary(readLibrary().filter(x => x.id !== id)); renderLibraryList(); showToast('Usunięto z biblioteki'); }
 
         function exportLibraryJSON() {
-            const bundle = { version: 2, exportedAt: new Date().toISOString(), library: readLibrary(), training: readTrainingStore() };
+            const bundle = { version: 3, exportedAt: new Date().toISOString(), libraryFolders: readLibraryFolders(), library: readLibrary(), training: readTrainingStore() };
             const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob); const link = document.createElement('a');
             link.download = `pakiet_taktyczny_${new Date().toISOString().slice(0, 10)}.json`; link.href = url;
@@ -1782,56 +1898,9 @@
             return Array.from(map.values());
         }
 
-        function importLibraryJSON(e) {
-            const file = e.target.files && e.target.files[0]; if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-                try {
-                    const parsed = JSON.parse(String(reader.result));
-                    if (Array.isArray(parsed)) { writeLibrary([...parsed, ...readLibrary()]); renderLibraryList(); showToast(`Zaimportowano ${parsed.length} ćwiczeń`); return; }
-                    if (!parsed || typeof parsed !== 'object') throw new Error('bad format');
-                    if (Array.isArray(parsed.library)) writeLibrary([...parsed.library, ...readLibrary()]);
-                    if (parsed.training && typeof parsed.training === 'object') {
-                        const cur = readTrainingStore(), inc = parsed.training;
-                        const pMap = new Map(cur.players.map(p => [p.id, p]));
-                        (inc.players || []).forEach(p => {
-                            const prev = pMap.get(p.id);
-                            pMap.set(p.id, prev ? { ...prev, ...p, individualLogs: mergeLogsById(prev.individualLogs, p.individualLogs) } : p);
-                        });
-                        const gMap = new Map(cur.groups.map(g => [g.id, g]));
-                        (inc.groups || []).forEach(g => {
-                            const prev = gMap.get(g.id);
-                            gMap.set(g.id, prev ? { ...prev, ...g, groupLogs: mergeLogsById(prev.groupLogs, g.groupLogs) } : g);
-                        });
-                        const hMap = new Map(cur.groupHistory.map(h => [h.id, h]));
-                        (inc.groupHistory || []).forEach(h => { if (h && h.id) hMap.set(h.id, h); });
-                        writeTrainingStore({ players: Array.from(pMap.values()), groups: Array.from(gMap.values()), groupHistory: Array.from(hMap.values()) });
-                    }
-                    renderLibraryList(); if (workspace === 'training') renderTrainingView(); updateNavBadge(); showToast('Zaimportowano pakiet .JSON');
-                } catch (err) { showToast('Nieprawidłowy plik .JSON'); }
-            };
-            reader.readAsText(file); e.target.value = '';
+        function mergeById(existing = [], incoming = []) {
+            const map = new Map(existing.map(x => [x.id, x]));
+            incoming.forEach(x => { if (x && x.id) map.set(x.id, x); });
+            return Array.from(map.values());
         }
 
-        function exportPNG() {
-            const exportScale = 2, off = document.createElement('canvas');
-            off.width = Math.round(viewWidth * exportScale); off.height = Math.round(viewHeight * exportScale);
-            const octx = off.getContext('2d'); octx.scale(exportScale, exportScale); renderToContext(octx, viewWidth, viewHeight);
-            const now = new Date(), stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
-            const link = document.createElement('a'); link.download = `tablica_taktyczna_${stamp}.png`; link.href = off.toDataURL('image/png');
-            document.body.appendChild(link); link.click(); document.body.removeChild(link);
-            if (notesData.includeOnExport && (notesData.body.trim() || notesData.title.trim())) setTimeout(() => exportNotesPagePNG(stamp), 300); else showToast('Zapisano obraz PNG');
-        }
-
-        function setupKeyboardShortcuts() {
-            window.addEventListener('keydown', (e) => {
-                if (workspace !== 'board') return;
-                const tag = document.activeElement && document.activeElement.tagName;
-                if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
-                else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
-            });
-        }
-    </script>
-</body>
-</html>
