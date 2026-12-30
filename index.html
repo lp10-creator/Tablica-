@@ -392,4 +392,832 @@
             <div class="flex md:grid md:grid-cols-2 gap-1.5 px-1 shrink-0 items-center justify-center">
                 <button onclick="setStrokeColor('#0f172a')" data-color="#0f172a" class="color-dot w-6 h-6 rounded-full bg-slate-900 border-2 border-emerald-400 ring-2 ring-emerald-400/50 transition-transform"></button>
                 <button onclick="setStrokeColor('#ffffff')" data-color="#ffffff" class="color-dot w-6 h-6 rounded-full bg-white border-2 border-slate-900 transition-transform"></button>
-                <button onclick="setStrokeColor('#ef4444')"
+                <button onclick="setStrokeColor('#ef4444')" data-color="#ef4444" class="color-dot w-6 h-6 rounded-full bg-red-500 border-2 border-slate-900 transition-transform"></button>
+                <button onclick="setStrokeColor('#2563eb')" data-color="#2563eb" class="color-dot w-6 h-6 rounded-full bg-blue-600 border-2 border-slate-900 transition-transform"></button>
+            </div>
+
+            <div class="w-px h-10 md:w-full md:h-px bg-slate-800 shrink-0"></div>
+
+            <button data-tool="erase" onclick="setTool('erase')" class="tool-btn shrink-0 w-16 md:w-full py-2.5 px-1 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1 text-rose-300">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l10-10c.6-.6 1.5-.6 2.1 0l6 6c.6.6.6 1.5 0 2.1L13 20"/><path d="M6 11l7 7"/></svg>
+                <span class="text-[10px] font-semibold leading-none">Gumka</span>
+            </button>
+        </aside>
+    </main>
+
+    <!-- WIDOK 2: Indywidualne i Grupy -->
+    <section id="trainingWorkspace" class="hidden flex-1 min-h-0 overflow-hidden bg-slate-950 p-3 sm:p-4">
+        <div class="h-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0">
+            <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-col min-h-0">
+                <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 mb-3">
+                    <button id="tabPlayers" onclick="setTrainingTab('players')" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">Zawodnicy</button>
+                    <button id="tabGroups" onclick="setTrainingTab('groups')" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white">Grupy / Formacje</button>
+                </div>
+                <div id="addPlayerBox" class="space-y-2 mb-3">
+                    <div class="flex gap-2">
+                        <input id="newPlayerNum" type="text" maxlength="4" placeholder="Nr" class="w-16 px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white" />
+                        <input id="newPlayerName" type="text" placeholder="Imię i nazwisko" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-semibold text-white" />
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="newPlayerPos" type="text" placeholder="Pozycja" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200" />
+                        <button onclick="addRosterPlayer()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shrink-0">+ Dodaj</button>
+                    </div>
+                </div>
+                <div id="addGroupBox" class="hidden space-y-2 mb-3">
+                    <div class="flex gap-2">
+                        <input id="newGroupName" type="text" placeholder="Nazwa grupy" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-semibold text-white" />
+                        <button onclick="addTrainingGroup()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shrink-0">+ Grupa</button>
+                    </div>
+                </div>
+                <button onclick="exportIndividualExcel()" class="w-full mb-2.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs">📊 Eksportuj raport (.xlsx)</button>
+                <input id="rosterSearch" oninput="renderTrainingLists()" type="text" placeholder="Szukaj..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 mb-2.5" />
+                <div id="trainingRosterList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+            </div>
+            <div id="trainingDetailPane" class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-4 overflow-y-auto space-y-4 min-h-0"></div>
+        </div>
+    </section>
+
+    <!-- Modale -->
+    <div id="textModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
+            <h3 class="text-base font-bold text-white mb-2">Tekst na boisku</h3>
+            <textarea id="textLabelInput" rows="4" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-semibold text-white mb-4 resize-y"></textarea>
+            <div class="flex gap-2">
+                <button id="btnDeleteText" onclick="deleteEditingText()" class="px-3 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 font-semibold text-sm">Usuń</button>
+                <button onclick="closeTextModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-sm">Anuluj</button>
+                <button onclick="saveTextLabel()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Zapisz</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xs p-5 shadow-2xl">
+            <h3 class="text-base font-bold text-white mb-3">Edycja zawodnika</h3>
+            <input id="editNumberInput" type="text" maxlength="4" placeholder="Numer / etykieta" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white mb-3" />
+            <input id="editNameInput" type="text" placeholder="Nazwisko (opcjonalnie)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-semibold text-white mb-4" />
+            <div class="flex gap-2">
+                <button onclick="deleteEditingPlayer()" class="px-3 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 font-semibold text-sm">Usuń</button>
+                <button onclick="closeEditModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-sm">Anuluj</button>
+                <button onclick="savePlayerNumber()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Zapisz</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="notesModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg p-5 shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-white">Strona z notatkami</h3>
+                <button onclick="closeNotesModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white font-bold">×</button>
+            </div>
+            <input id="notesTitleInput" type="text" placeholder="Tytuł ćwiczenia" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white mb-3" />
+            <textarea id="notesBodyInput" rows="10" class="w-full flex-1 min-h-[180px] px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 mb-3 resize-y"></textarea>
+            <label class="flex items-center gap-2 text-xs text-slate-300 mb-4 cursor-pointer">
+                <input id="includeNotesOnExport" type="checkbox" class="w-4 h-4 accent-violet-500" />
+                <span>Dołącz notatki jako osobny PNG przy eksporcie</span>
+            </label>
+            <div class="flex gap-2">
+                <button onclick="exportNotesPagePNG()" class="px-3.5 py-2.5 rounded-xl bg-violet-500/20 border border-violet-500/40 text-violet-300 font-bold text-xs">Notatki .PNG</button>
+                <div class="flex-1"></div>
+                <button onclick="closeNotesModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-sm">Zamknij</button>
+                <button onclick="saveNotes()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Zapisz</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="clearModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xs p-5 shadow-2xl">
+            <h3 class="text-base font-bold text-white mb-2">Wyczyścić tablicę?</h3>
+            <p class="text-xs text-slate-400 mb-5">Możesz użyć „Cofnij”.</p>
+            <div class="flex gap-2">
+                <button onclick="closeClearModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-sm">Anuluj</button>
+                <button onclick="confirmClearAll()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm">Wyczyść</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="libraryModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xl p-5 shadow-2xl flex flex-col max-h-[92vh]">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-white">Biblioteka i foldery</h3>
+                <button onclick="closeLibraryModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white font-bold">×</button>
+            </div>
+            <div class="flex gap-2 mb-2.5">
+                <input id="newFolderName" type="text" placeholder="Nowy folder..." class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-semibold text-white" />
+                <button onclick="createLibraryFolder()" class="px-3.5 py-2 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">+ Folder</button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2 mb-3">
+                <input id="libSaveName" type="text" placeholder="Nazwa ćwiczenia..." class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-semibold text-white" />
+                <select id="libSaveFolder" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200"></select>
+                <button onclick="saveProjectToLibrary()" class="px-4 py-2 rounded-lg bg-indigo-500 text-white font-bold text-xs">Zapisz</button>
+            </div>
+            <div class="flex items-center gap-2 mb-2.5">
+                <select id="libFilterFolder" onchange="renderLibraryList()" class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-emerald-300"></select>
+                <button id="btnDeleteActiveFolder" onclick="deleteActiveFolder()" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold">Usuń folder</button>
+            </div>
+            <div id="libraryList" class="flex-1 min-h-[150px] overflow-y-auto space-y-2 mb-3 pr-1"></div>
+            <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800">
+                <button onclick="exportPDF()" class="px-3 py-2 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-semibold">PDF</button>
+                <button onclick="exportLibraryJSON()" class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold">Eksport .JSON</button>
+                <label class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold cursor-pointer">
+                    Import .JSON <input type="file" accept=".json,application/json" class="hidden" onchange="importLibraryJSON(event)" />
+                </label>
+                <div class="flex-1"></div>
+                <button onclick="closeLibraryModal()" class="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">Zamknij</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="pointer-events-none fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs shadow-xl opacity-0 translate-y-2 transition-all duration-200 z-50"></div>
+
+    <script>
+        const canvas = document.getElementById('pitchCanvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvasWrapper');
+
+        let workspace = 'board';
+        let trainingTab = 'players';
+        let selectedPlayerId = null;
+        let selectedGroupId = null;
+        let isPseudoFullscreen = false;
+        let spacePanActive = false;
+
+        let pitchMode = 'full';
+        let appMode = 'match';
+        let pitchTheme = 'white';
+        let playerScale = 1.0;
+        let equipScale = 1.0;
+        let curveDir = 1;
+        const CURVE_PRESETS = [
+            { dir: 1, label: 'Łuk ↷' },
+            { dir: -1, label: 'Łuk ↶' },
+            { dir: 1.75, label: 'Głęb. ↷' },
+            { dir: -1.75, label: 'Głęb. ↶' }
+        ];
+        let curvePresetIndex = 0;
+
+        let viewZoom = 1.0;
+        let panX = 0;
+        let panY = 0;
+        let panStart = null;
+
+        let currentTool = 'select';
+        let strokeColor = '#0f172a';
+        let state = { players: [], balls: [], equip: [], texts: [], drawings: [] };
+
+        let frames = [];
+        let currentFrameIndex = 0;
+        let isAnimating = false;
+        let animFrameId = null;
+        let notesData = { title: '', body: '', includeOnExport: false };
+
+        let history = [];
+        let historyIndex = -1;
+        const MAX_HISTORY = 50;
+
+        let viewWidth = 800;
+        let viewHeight = 520;
+        let currentDpr = 1;
+        let isPointerDown = false;
+        let didDragMove = false;
+        let activeDragItem = null;
+        let tempDrawing = null;
+        let editingPlayerId = null;
+        let editingTextId = null;
+        let pendingTextPos = null;
+        let lastTapInfo = { id: null, time: 0 };
+        const activePointers = new Map();
+        let lastPinchDist = null;
+        let lastPinchCenter = null;
+
+        const TOOL_HINTS = {
+            select: 'Przesuwaj pionki • 2× kliknij numer lub tekst, aby zmienić',
+            pan: 'Przeciągnij boisko, aby przesunąć widok (działa też Spacja / 2 palce)',
+            text: 'Dotknij boiska, aby dodać opis lub etykietę',
+            teamA: 'Dotknij boiska, aby dodać zawodnika Drużyny A',
+            teamB: 'Dotknij boiska, aby dodać zawodnika Drużyny B',
+            ball: 'Dotknij boiska, aby ustawić piłkę',
+            markerX: 'Dotknij boiska, aby dodać gracza treningowego (X)',
+            cone: 'Dotknij boiska, aby postawić pachołek',
+            pole: 'Dotknij boiska, aby postawić tyczkę',
+            goal: 'Dotknij boiska, aby postawić mini bramkę',
+            rect: 'Przeciągnij, aby narysować kwadrat / strefę',
+            circle: 'Przeciągnij, aby narysować okrąg / strefę',
+            pass: 'Przeciągnij, aby narysować podanie',
+            run: 'Przeciągnij, aby narysować bieg',
+            curve: 'Przeciągnij, aby narysować bieg po łuku',
+            draw: 'Rysuj odręcznie po boisku',
+            erase: 'Dotknij elementu lub linii, aby usunąć'
+        };
+
+        const TRAINING_KEY = 'tablica_taktyczna_training_v1';
+        const LIB_KEY = 'tablica_taktyczna_library_v1';
+        const LIB_FOLDERS_KEY = 'tablica_taktyczna_library_folders_v1';
+
+        function safeStorageGet(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) { return fallback; }
+        }
+        function safeStorageSet(key, value) {
+            try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+            catch (e) { showToast('Brak miejsca w pamięci przeglądarki'); return false; }
+        }
+
+        function defaultTrainingStore() { return { players: [], groups: [], groupHistory: [] }; }
+        function readTrainingStore() {
+            const p = safeStorageGet(TRAINING_KEY, null);
+            if (!p || typeof p !== 'object') return defaultTrainingStore();
+            return {
+                players: Array.isArray(p.players) ? p.players : [],
+                groups: Array.isArray(p.groups) ? p.groups : [],
+                groupHistory: Array.isArray(p.groupHistory) ? p.groupHistory : []
+            };
+        }
+        function writeTrainingStore(store) { safeStorageSet(TRAINING_KEY, store); updateNavBadge(); }
+        function readLibraryFolders() { const f = safeStorageGet(LIB_FOLDERS_KEY, []); return Array.isArray(f) ? f.filter(x => x && x.id && x.name) : []; }
+        function writeLibraryFolders(f) { safeStorageSet(LIB_FOLDERS_KEY, f); }
+        function readLibrary() {
+            const raw = safeStorageGet(LIB_KEY, []);
+            if (Array.isArray(raw)) return raw.map(item => ({ ...item, folderId: item.folderId || null }));
+            if (raw && Array.isArray(raw.items)) return raw.items.map(item => ({ ...item, folderId: item.folderId || null }));
+            return [];
+        }
+        function writeLibrary(items) { safeStorageSet(LIB_KEY, items); }
+
+        function todayISO() { return new Date().toISOString().slice(0, 10); }
+        function daysSince(dateStr) {
+            if (!dateStr) return null;
+            const d = new Date(`${dateStr}T12:00:00`);
+            return isNaN(d.getTime()) ? null : Math.floor((Date.now() - d.getTime()) / 86400000);
+        }
+        function getFreshnessMeta(lastDateStr) {
+            const d = daysSince(lastDateStr);
+            if (d === null || d > 42) return { dotClass: 'bg-rose-500', statusText: 'Czerwona (>42 dni lub brak)', label: d === null ? 'brak wpisu' : `${d} dni temu` };
+            if (d <= 14) return { dotClass: 'bg-emerald-400', statusText: 'Zielona (0-14 dni)', label: `${d} dni temu` };
+            return { dotClass: 'bg-amber-400', statusText: 'Żółta (15-42 dni)', label: `${d} dni temu` };
+        }
+        function latestDate(logs = []) { return logs.length ? (logs.map(l => l.date).filter(Boolean).sort().pop() || null) : null; }
+        function updateNavBadge() { const s = readTrainingStore(); const el = document.getElementById('navPlayersBadge'); if (el) el.textContent = `${s.players.length} / ${s.groups.length} gr.`; }
+        function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+
+        function syncScaleLabels() {
+            const p = `${Math.round(playerScale * 100)}%`, eq = `${Math.round(equipScale * 100)}%`, z = `${Math.round(viewZoom * 100)}%`;
+            ['scaleLabel', 'fsScaleLabel'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = p; });
+            ['equipScaleLabel', 'fsEquipScaleLabel'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = eq; });
+            ['zoomLabel', 'fsZoomLabel'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = z; });
+        }
+
+        function isFullscreenActive() { return Boolean(document.fullscreenElement || document.webkitFullscreenElement || isPseudoFullscreen); }
+        function syncFullscreenUI() { document.body.classList.toggle('is-fullscreen', isFullscreenActive()); requestAnimationFrame(() => resizeCanvas()); }
+
+        async function toggleFullscreenMode() {
+            try {
+                if (isFullscreenActive()) {
+                    if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+                    else if (document.webkitFullscreenElement && document.webkitExitFullscreen) await document.webkitExitFullscreen();
+                    isPseudoFullscreen = false;
+                } else {
+                    const root = document.documentElement;
+                    if (root.requestFullscreen) await root.requestFullscreen();
+                    else if (root.webkitRequestFullscreen) await root.webkitRequestFullscreen();
+                    else isPseudoFullscreen = true;
+                }
+            } catch (e) { isPseudoFullscreen = !isPseudoFullscreen; }
+            syncFullscreenUI();
+        }
+
+        document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) isPseudoFullscreen = false; syncFullscreenUI(); });
+        document.addEventListener('webkitfullscreenchange', () => { if (!document.webkitFullscreenElement) isPseudoFullscreen = false; syncFullscreenUI(); });
+
+        function toggleNavDrawer() { const d = document.getElementById('navDrawer'), b = document.getElementById('navDrawerBackdrop'), h = d.classList.contains('hidden'); d.classList.toggle('hidden', !h); b.classList.toggle('hidden', !h); updateNavBadge(); }
+        function closeNavDrawer() { document.getElementById('navDrawer').classList.add('hidden'); document.getElementById('navDrawerBackdrop').classList.add('hidden'); }
+
+        function switchWorkspace(target) {
+            workspace = target;
+            const isBoard = target === 'board';
+            document.getElementById('boardWorkspace').classList.toggle('hidden', !isBoard);
+            document.getElementById('trainingWorkspace').classList.toggle('hidden', isBoard);
+            ['boardControlsGroup', 'boardActionGroup', 'btnExportPngHeader', 'btnExportPdfHeader'].forEach(id => document.getElementById(id).classList.toggle('hidden', !isBoard));
+            document.getElementById('navActiveLabel').textContent = isBoard ? 'Tablica' : 'Indyw. / Grupy';
+            closeNavDrawer();
+            if (isBoard) requestAnimationFrame(() => resizeCanvas());
+            else renderTrainingView();
+        }
+
+        function setTrainingTab(tab) {
+            trainingTab = tab;
+            document.getElementById('tabPlayers').className = tab === 'players' ? 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white' : 'flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+            document.getElementById('tabGroups').className = tab === 'groups' ? 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white' : 'flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+            document.getElementById('addPlayerBox').classList.toggle('hidden', tab !== 'players');
+            document.getElementById('addGroupBox').classList.toggle('hidden', tab !== 'groups');
+            renderTrainingView();
+        }
+
+        function addRosterPlayer() { const n = document.getElementById('newPlayerName'), num = document.getElementById('newPlayerNum'), pos = document.getElementById('newPlayerPos'); if (!n.value.trim()) { showToast('Wpisz imię i nazwisko'); return; } const s = readTrainingStore(), p = { id: `p_${Date.now()}`, number: num.value.trim().toUpperCase(), name: n.value.trim(), position: pos.value.trim().toUpperCase(), individualLogs: [] }; s.players.push(p); writeTrainingStore(s); selectedPlayerId = p.id; num.value = ''; n.value = ''; pos.value = ''; renderTrainingView(); }
+        function addTrainingGroup() { const n = document.getElementById('newGroupName'); if (!n.value.trim()) { showToast('Wpisz nazwę grupy'); return; } const s = readTrainingStore(), g = { id: `g_${Date.now()}`, name: n.value.trim(), memberIds: [], groupLogs: [] }; s.groups.push(g); writeTrainingStore(s); selectedGroupId = g.id; n.value = ''; renderTrainingView(); }
+        function renderTrainingView() { renderTrainingLists(); renderTrainingDetail(); }
+
+        function renderTrainingLists() {
+            const s = readTrainingStore(), q = (document.getElementById('rosterSearch').value || '').trim().toLowerCase(), list = document.getElementById('trainingRosterList');
+            list.innerHTML = '';
+            if (trainingTab === 'players') {
+                const items = s.players.filter(p => !q || `${p.number} ${p.name} ${p.position}`.toLowerCase().includes(q));
+                items.forEach(p => {
+                    const meta = getFreshnessMeta(latestDate(p.individualLogs)), btn = document.createElement('button');
+                    btn.onclick = () => { selectedPlayerId = p.id; renderTrainingView(); };
+                    btn.className = `w-full text-left px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2 ${p.id === selectedPlayerId ? 'bg-emerald-500/15 border-emerald-500/50 text-white' : 'bg-slate-950 border-slate-800 text-slate-200'}`;
+                    btn.innerHTML = `<div class="min-w-0 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${meta.dotClass}"></span><span class="text-xs font-bold truncate">${escapeHtml(p.name)}</span></div><span class="text-[10px] text-slate-400">${escapeHtml(p.position || '')}</span>`;
+                    list.appendChild(btn);
+                });
+            } else {
+                const items = s.groups.filter(g => !q || g.name.toLowerCase().includes(q));
+                items.forEach(g => {
+                    const meta = getFreshnessMeta(latestDate(g.groupLogs)), btn = document.createElement('button');
+                    btn.onclick = () => { selectedGroupId = g.id; renderTrainingView(); };
+                    btn.className = `w-full text-left px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2 ${g.id === selectedGroupId ? 'bg-emerald-500/15 border-emerald-500/50 text-white' : 'bg-slate-950 border-slate-800 text-slate-200'}`;
+                    btn.innerHTML = `<div class="min-w-0 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${meta.dotClass}"></span><span class="text-xs font-bold truncate">${escapeHtml(g.name)}</span></div><span class="text-[10px] text-slate-400">${(g.memberIds || []).length} os.</span>`;
+                    list.appendChild(btn);
+                });
+            }
+        }
+
+        function renderTrainingDetail() {
+            const s = readTrainingStore(), pane = document.getElementById('trainingDetailPane');
+            if (trainingTab === 'players') {
+                const p = s.players.find(x => x.id === selectedPlayerId) || s.players[0];
+                if (!p) { pane.innerHTML = '<div class="text-sm text-slate-400 py-10 text-center">Dodaj zawodnika po lewej.</div>'; return; }
+                selectedPlayerId = p.id;
+                const meta = getFreshnessMeta(latestDate(p.individualLogs));
+                pane.innerHTML = `<div class="flex justify-between items-center pb-3 border-b border-slate-800"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full ${meta.dotClass}"></span><h3 class="text-base font-extrabold text-white">${escapeHtml(p.name)}</h3></div><button onclick="deleteRosterPlayer('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold">Usuń</button></div>
+                <form onsubmit="submitIndividualSession(event,'${p.id}')" class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2"><div class="grid grid-cols-2 gap-2"><input name="date" type="date" value="${todayISO()}" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/><input name="mode" type="text" placeholder="Forma" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/></div><textarea name="focus" rows="2" placeholder="Nad czym była praca..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"></textarea><button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">Zapisz wpis</button></form>
+                <div class="space-y-2">${[...(p.individualLogs || [])].reverse().map(l => `<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs"><div class="font-bold text-emerald-300">${escapeHtml(l.date)} • ${escapeHtml(l.mode || '')}</div><div class="text-slate-200 mt-1">${escapeHtml(l.focus || '')}</div></div>`).join('')}</div>`;
+            } else {
+                const g = s.groups.find(x => x.id === selectedGroupId) || s.groups[0];
+                if (!g) { pane.innerHTML = '<div class="text-sm text-slate-400 py-10 text-center">Dodaj grupę po lewej.</div>'; return; }
+                selectedGroupId = g.id;
+                const meta = getFreshnessMeta(latestDate(g.groupLogs)), set = new Set(g.memberIds || []);
+                pane.innerHTML = `<div class="flex justify-between items-center pb-3 border-b border-slate-800"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full ${meta.dotClass}"></span><h3 class="text-base font-extrabold text-white">${escapeHtml(g.name)}</h3></div><button onclick="deleteTrainingGroup('${g.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold">Usuń</button></div>
+                <div class="flex flex-wrap gap-1.5">${s.players.map(p => `<button type="button" onclick="toggleGroupMember('${g.id}','${p.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${set.has(p.id) ? 'bg-sky-500/25 border-sky-400 text-sky-200' : 'bg-slate-900 border-slate-700 text-slate-400'}">${set.has(p.id) ? '✓ ' : ''}${escapeHtml(p.name)}</button>`).join('')}</div>
+                <form onsubmit="submitGroupSession(event,'${g.id}')" class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2"><div class="grid grid-cols-2 gap-2"><input name="date" type="date" value="${todayISO()}" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/><input name="mode" type="text" placeholder="Forma" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"/></div><textarea name="focus" rows="2" placeholder="Nad czym była praca..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"></textarea><button type="submit" class="px-4 py-2 rounded-lg bg-sky-500 text-slate-950 font-bold text-xs">Zapisz wpis grupy</button></form>
+                <div class="space-y-2">${[...(g.groupLogs || [])].reverse().map(l => `<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs"><div class="font-bold text-sky-300">${escapeHtml(l.date)} • ${escapeHtml(l.mode || '')}</div><div class="text-slate-200 mt-1">${escapeHtml(l.focus || '')}</div></div>`).join('')}</div>`;
+            }
+        }
+
+        function exportIndividualExcel() {
+            if (typeof XLSX === 'undefined') { showToast('Brak biblioteki XLSX'); return; }
+            const s = readTrainingStore();
+            if (!s.players.length) { showToast('Brak zawodników'); return; }
+            const rows = s.players.flatMap(p => (p.individualLogs || []).length ? p.individualLogs.map(l => ({ Nr: p.number || '', Zawodnik: p.name, Data: l.date, Forma: l.mode || '', Praca: l.focus || '' })) : [{ Nr: p.number || '', Zawodnik: p.name, Data: 'Brak', Forma: '', Praca: '' }]);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Indywidualne');
+            XLSX.writeFile(wb, `raport_indywidualne_${todayISO()}.xlsx`);
+        }
+
+        function toggleGroupMember(gid, pid) { const s = readTrainingStore(), g = s.groups.find(x => x.id === gid); if (!g) return; const set = new Set(g.memberIds || []); set.has(pid) ? set.delete(pid) : set.add(pid); g.memberIds = [...set]; writeTrainingStore(s); renderTrainingView(); }
+        function submitIndividualSession(e, pid) { e.preventDefault(); const fd = new FormData(e.target), s = readTrainingStore(), p = s.players.find(x => x.id === pid); if (!p) return; p.individualLogs.push({ id: `l_${Date.now()}`, date: String(fd.get('date') || todayISO()), mode: String(fd.get('mode') || ''), focus: String(fd.get('focus') || '') }); writeTrainingStore(s); renderTrainingView(); }
+        function submitGroupSession(e, gid) { e.preventDefault(); const fd = new FormData(e.target), s = readTrainingStore(), g = s.groups.find(x => x.id === gid); if (!g) return; const entry = { id: `gl_${Date.now()}`, date: String(fd.get('date') || todayISO()), mode: String(fd.get('mode') || ''), focus: String(fd.get('focus') || '') }; g.groupLogs.push(entry); s.groupHistory.push({ ...entry, groupId: g.id, groupName: g.name, memberIds: [...(g.memberIds || [])] }); writeTrainingStore(s); renderTrainingView(); }
+        function deleteRosterPlayer(pid) { const s = readTrainingStore(); s.players = s.players.filter(p => p.id !== pid); writeTrainingStore(s); renderTrainingView(); }
+        function deleteTrainingGroup(gid) { const s = readTrainingStore(); s.groups = s.groups.filter(g => g.id !== gid); writeTrainingStore(s); renderTrainingView(); }
+
+        window.onload = function () {
+            frames = [cloneState(state)];
+            currentFrameIndex = 0;
+            renderFramesUI();
+            pushHistory();
+            updateNavBadge();
+            syncScaleLabels();
+            setupPointerEvents();
+            setupKeyboardShortcuts();
+            resizeCanvas();
+            requestAnimationFrame(() => { resizeCanvas(); render(); });
+            window.addEventListener('resize', () => resizeCanvas());
+            if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+        };
+
+        function getPitchAspect() { return pitchMode === 'full' ? (105 / 68) : (68 / 52.5); }
+
+        function resizeCanvas() {
+            const pad = isFullscreenActive() ? 16 : (window.innerWidth < 640 ? 12 : 28);
+            const availW = Math.max(260, (wrapper.clientWidth || window.innerWidth - 120) - pad);
+            const availH = Math.max(220, (wrapper.clientHeight || window.innerHeight - 140) - pad);
+            const aspect = getPitchAspect();
+            if (availW / availH > aspect) { viewHeight = availH; viewWidth = availH * aspect; }
+            else { viewWidth = availW; viewHeight = availW / aspect; }
+            currentDpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(viewWidth * currentDpr);
+            canvas.height = Math.round(viewHeight * currentDpr);
+            canvas.style.width = `${Math.round(viewWidth)}px`;
+            canvas.style.height = `${Math.round(viewHeight)}px`;
+            clampPan();
+            render();
+        }
+
+        function clampPan() {
+            if (viewZoom <= 1.0) { panX = 0; panY = 0; return; }
+            const maxX = (viewWidth * (viewZoom - 1)) / 2 + viewWidth * 0.25;
+            const maxY = (viewHeight * (viewZoom - 1)) / 2 + viewHeight * 0.25;
+            panX = Math.max(-maxX, Math.min(maxX, panX));
+            panY = Math.max(-maxY, Math.min(maxY, panY));
+        }
+
+        function cloneState(s) { return JSON.parse(JSON.stringify(s)); }
+        function pushHistory() { if (historyIndex < history.length - 1) history = history.slice(0, historyIndex + 1); history.push(cloneState(state)); if (history.length > MAX_HISTORY) history.shift(); else historyIndex++; updateUndoRedoButtons(); }
+        function undo() { if (historyIndex > 0) { historyIndex--; state = cloneState(history[historyIndex]); updateUndoRedoButtons(); render(); } }
+        function redo() { if (historyIndex < history.length - 1) { historyIndex++; state = cloneState(history[historyIndex]); updateUndoRedoButtons(); render(); } }
+        function updateUndoRedoButtons() { document.getElementById('btnUndo').disabled = historyIndex <= 0; document.getElementById('btnRedo').disabled = historyIndex >= history.length - 1; }
+
+        function syncHeaderUI() {
+            const activeP = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white shadow';
+            const idleP = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+            document.getElementById('btnFullPitch').className = pitchMode === 'full' ? activeP : idleP;
+            document.getElementById('btnHalfPitch').className = pitchMode === 'half' ? activeP : idleP;
+            const dot = document.getElementById('pitchThemeDot'), label = document.getElementById('pitchThemeLabel');
+            if (pitchTheme === 'white') { dot.className = 'w-3 h-3 rounded-full bg-white border border-slate-400'; label.textContent = 'Białe'; }
+            else { dot.className = 'w-3 h-3 rounded-full bg-emerald-600 border border-emerald-300'; label.textContent = 'Zielone'; }
+            const activeCls = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all bg-emerald-600 text-white shadow';
+            const idleCls = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all text-slate-400 hover:text-white';
+            document.getElementById('modeMatch').className = appMode === 'match' ? activeCls : idleCls;
+            document.getElementById('modeDrill').className = appMode === 'drill' ? activeCls : idleCls;
+            document.getElementById('modeSetpiece').className = appMode === 'setpiece' ? activeCls : idleCls;
+            document.querySelectorAll('[data-mode-group="drill"]').forEach(el => el.classList.toggle('hidden', appMode !== 'drill'));
+        }
+
+        function setTool(tool) {
+            currentTool = tool;
+            document.querySelectorAll('aside button[data-tool]').forEach(btn => btn.classList.toggle('active', btn.dataset.tool === tool));
+            document.getElementById('toolHint').textContent = TOOL_HINTS[tool] || '';
+            canvas.style.cursor = (tool === 'pan' || spacePanActive) ? 'grab' : (tool === 'select' ? 'default' : 'crosshair');
+        }
+
+        function setPitchMode(mode) { pitchMode = mode; resetZoom(); syncHeaderUI(); resizeCanvas(); }
+        function setAppMode(mode) {
+            appMode = mode;
+            if (mode === 'match') { playerScale = 1.0; pitchMode = 'full'; }
+            else if (mode === 'drill') { playerScale = 0.8; }
+            else if (mode === 'setpiece') { playerScale = 0.85; pitchMode = 'half'; }
+            resetZoom(); syncScaleLabels(); syncHeaderUI(); resizeCanvas();
+        }
+
+        function saveCurrentFrame() { frames[currentFrameIndex] = cloneState(state); }
+        function renderFramesUI() {
+            const list = document.getElementById('framesList'); list.innerHTML = '';
+            frames.forEach((_, idx) => {
+                const btn = document.createElement('button'); btn.textContent = idx + 1; btn.onclick = () => switchFrame(idx);
+                btn.className = idx === currentFrameIndex ? 'w-7 h-7 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-xs shadow' : 'w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs border border-slate-700';
+                list.appendChild(btn);
+            });
+            document.getElementById('btnDelFrame').disabled = frames.length <= 1;
+        }
+        function switchFrame(idx) { if (idx === currentFrameIndex || idx < 0 || idx >= frames.length) return; saveCurrentFrame(); currentFrameIndex = idx; state = cloneState(frames[idx]); history = [cloneState(state)]; historyIndex = 0; updateUndoRedoButtons(); renderFramesUI(); render(); }
+        function addFrame() { saveCurrentFrame(); frames.push(cloneState(state)); currentFrameIndex = frames.length - 1; history = [cloneState(state)]; historyIndex = 0; updateUndoRedoButtons(); renderFramesUI(); }
+        function deleteCurrentFrame() { if (frames.length <= 1) return; frames.splice(currentFrameIndex, 1); currentFrameIndex = Math.max(0, currentFrameIndex - 1); state = cloneState(frames[currentFrameIndex]); history = [cloneState(state)]; historyIndex = 0; updateUndoRedoButtons(); renderFramesUI(); render(); }
+
+        function easeInOutQuad(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+        function interpolateItems(a = [], b = [], t) { const map = new Map(b.map(x => [x.id, x])); return a.map(x => { const y = map.get(x.id); return y ? { ...y, x: x.x + (y.x - x.x) * t, y: x.y + (y.y - x.y) * t } : { ...x }; }); }
+        function buildInterpolatedState(fromS, toS, t) { const e = easeInOutQuad(t); return { players: interpolateItems(fromS.players, toS.players, e), balls: interpolateItems(fromS.balls, toS.balls, e), equip: interpolateItems(fromS.equip || [], toS.equip || [], e), texts: t < 0.5 ? (fromS.texts || []) : (toS.texts || []), drawings: t < 0.5 ? (fromS.drawings || []) : (toS.drawings || []) }; }
+        function stopAnimation() { isAnimating = false; if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; } document.getElementById('btnPlayAnim').textContent = '▶ Odtwórz'; if (frames[currentFrameIndex]) { state = cloneState(frames[currentFrameIndex]); render(); } }
+        function playSequence(onComplete) {
+            saveCurrentFrame(); if (frames.length < 2) { showToast('Dodaj min. 2 klatki'); if (onComplete) onComplete(); return; }
+            isAnimating = true; document.getElementById('btnPlayAnim').textContent = '■ Stop';
+            let seg = 0, start = performance.now(); currentFrameIndex = 0; state = cloneState(frames[0]); renderFramesUI(); render();
+            const step = (now) => {
+                if (!isAnimating) return;
+                const el = now - start;
+                if (el < 1100) { state = buildInterpolatedState(frames[seg], frames[seg + 1], el / 1100); render(); }
+                else if (el < 1450) { state = cloneState(frames[seg + 1]); currentFrameIndex = seg + 1; renderFramesUI(); render(); }
+                else { seg++; start = now; if (seg >= frames.length - 1) { stopAnimation(); if (onComplete) onComplete(); return; } }
+                animFrameId = requestAnimationFrame(step);
+            };
+            animFrameId = requestAnimationFrame(step);
+        }
+        function togglePlayAnimation() { isAnimating ? stopAnimation() : playSequence(); }
+
+        function pickVideoMimeType() { return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || ''; }
+        function exportVideo() {
+            saveCurrentFrame(); if (frames.length < 2) { showToast('Dodaj min. 2 klatki'); return; }
+            if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) { showToast('Brak wsparcia nagrywania'); return; }
+            const stream = canvas.captureStream(30), mime = pickVideoMimeType(), ext = mime.includes('mp4') ? 'mp4' : 'webm';
+            const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : {}), chunks = [];
+            rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+            rec.onstop = () => { const blob = new Blob(chunks, { type: `video/${ext}` }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.download = `prezentacja_${todayISO()}.${ext}`; a.href = url; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+            rec.start(); playSequence(() => setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, 250));
+        }
+
+        function exportPDF() {
+            if (!window.jspdf || !window.jspdf.jsPDF) { showToast('Brak biblioteki PDF'); return; }
+            saveCurrentFrame(); const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+            const pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight(), backup = cloneState(state);
+            const off = document.createElement('canvas'); off.width = Math.round(viewWidth * 2); off.height = Math.round(viewHeight * 2); const octx = off.getContext('2d');
+            frames.forEach((f, idx) => {
+                if (idx > 0) doc.addPage('a4', 'landscape');
+                state = cloneState(f); octx.setTransform(2, 0, 0, 2, 0, 0); renderToContext(octx, viewWidth, viewHeight);
+                const ratio = Math.min((pageW - 20) / viewWidth, (pageH - 26) / viewHeight);
+                doc.addImage(off.toDataURL('image/png'), 'PNG', (pageW - viewWidth * ratio) / 2, 18, viewWidth * ratio, viewHeight * ratio);
+            });
+            state = backup; render(); doc.save(`schematy_${todayISO()}.pdf`);
+        }
+
+        function togglePitchTheme() { pitchTheme = pitchTheme === 'white' ? 'green' : 'white'; syncHeaderUI(); render(); }
+        function changePlayerScale(d) { playerScale = Math.max(0.25, Math.min(1.75, Math.round((playerScale + d) * 100) / 100)); syncScaleLabels(); render(); }
+        function changeEquipScale(d) { equipScale = Math.max(0.25, Math.min(1.75, Math.round((equipScale + d) * 100) / 100)); syncScaleLabels(); render(); }
+        function toggleCurveDirection() { curvePresetIndex = (curvePresetIndex + 1) % CURVE_PRESETS.length; curveDir = CURVE_PRESETS[curvePresetIndex].dir; document.getElementById('curveDirLabel').textContent = CURVE_PRESETS[curvePresetIndex].label; setTool('curve'); }
+
+        function setZoomAt(newZoom, anchorX, anchorY, extraPanX = 0, extraPanY = 0) {
+            const clamped = Math.max(0.6, Math.min(4.5, Math.round(newZoom * 100) / 100));
+            const cx = anchorX !== undefined ? anchorX : viewWidth / 2;
+            const cy = anchorY !== undefined ? anchorY : viewHeight / 2;
+            const worldX = (cx - panX) / viewZoom;
+            const worldY = (cy - panY) / viewZoom;
+            viewZoom = clamped;
+            if (viewZoom <= 1.0) { viewZoom = 1.0; panX = 0; panY = 0; }
+            else { panX = cx - worldX * viewZoom + extraPanX; panY = cy - worldY * viewZoom + extraPanY; clampPan(); }
+            syncScaleLabels();
+            render();
+        }
+        function changeZoom(d) { setZoomAt(viewZoom + d); }
+        function resetZoom() { viewZoom = 1.0; panX = 0; panY = 0; syncScaleLabels(); render(); }
+
+        function setStrokeColor(color) { strokeColor = color; document.querySelectorAll('.color-dot').forEach(dot => { const sel = dot.dataset.color === color; dot.classList.toggle('border-emerald-400', sel); dot.classList.toggle('ring-2', sel); dot.classList.toggle('ring-emerald-400/50', sel); }); }
+        function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('opacity-0', 'translate-y-2'); clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => t.classList.add('opacity-0', 'translate-y-2'), 1800); }
+
+        function drawPitch(tctx, w, h) {
+            const pad = Math.min(w, h) * 0.045, px = pad, py = pad, pw = Math.max(10, w - pad * 2), ph = Math.max(10, h - pad * 2);
+            if (pitchTheme === 'white') { tctx.fillStyle = '#ffffff'; tctx.fillRect(0, 0, w, h); tctx.strokeStyle = '#1e293b'; tctx.fillStyle = '#1e293b'; }
+            else { tctx.fillStyle = '#14532d'; tctx.fillRect(0, 0, w, h); const s = pitchMode === 'full' ? 12 : 8, sw = pw / s; for (let i = 0; i < s; i++) { tctx.fillStyle = i % 2 === 0 ? '#166534' : '#15803d'; tctx.fillRect(px + i * sw, py, sw + 0.5, ph); } tctx.strokeStyle = 'rgba(255,255,255,0.92)'; tctx.fillStyle = '#ffffff'; }
+            tctx.lineWidth = Math.max(1.8, Math.min(w, h) * 0.0045);
+            tctx.strokeRect(px, py, pw, ph);
+            if (pitchMode === 'full') {
+                tctx.beginPath(); tctx.moveTo(px + pw / 2, py); tctx.lineTo(px + pw / 2, py + ph); tctx.stroke();
+                const rMid = ph * 0.135; tctx.beginPath(); tctx.arc(px + pw / 2, py + ph / 2, rMid, 0, Math.PI * 2); tctx.stroke();
+                const boxW = pw * 0.157, boxH = ph * 0.592, smallW = pw * 0.052, smallH = ph * 0.269;
+                tctx.strokeRect(px, py + (ph - boxH) / 2, boxW, boxH); tctx.strokeRect(px, py + (ph - smallH) / 2, smallW, smallH);
+                tctx.strokeRect(px + pw - boxW, py + (ph - boxH) / 2, boxW, boxH); tctx.strokeRect(px + pw - smallW, py + (ph - smallH) / 2, smallW, smallH);
+            } else {
+                const boxW = pw * 0.592, boxH = ph * 0.314, smallW = pw * 0.269, smallH = ph * 0.105;
+                tctx.strokeRect(px + (pw - boxW) / 2, py, boxW, boxH); tctx.strokeRect(px + (pw - smallW) / 2, py, smallW, smallH);
+            }
+        }
+
+        function getPlayerRadius(w, h) { return Math.max(14, Math.min(24, Math.min(w, h) * 0.042)) * playerScale; }
+        function getBallRadius(w, h) { return Math.max(9, Math.min(14, Math.min(w, h) * 0.024)) * playerScale; }
+        function getCurveControlPoint(x1, y1, x2, y2, dir = 1) { const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1, b = d * 0.28 * dir; return { cx: (x1 + x2) / 2 + (-dy / d) * b, cy: (y1 + y2) / 2 + (dx / d) * b }; }
+
+        function drawArrow(tctx, x1, y1, x2, y2, color, dashed, lw) {
+            const dist = Math.hypot(x2 - x1, y2 - y1); if (dist < 4) return;
+            const ang = Math.atan2(y2 - y1, x2 - x1), hl = Math.max(10, lw * 3.8);
+            tctx.save(); tctx.strokeStyle = color; tctx.fillStyle = color; tctx.lineWidth = lw; tctx.lineCap = 'round';
+            if (dashed) tctx.setLineDash([lw * 3, lw * 2.5]);
+            tctx.beginPath(); tctx.moveTo(x1, y1); tctx.lineTo(x2 - Math.cos(ang) * hl * 0.6, y2 - Math.sin(ang) * hl * 0.6); tctx.stroke();
+            tctx.setLineDash([]); tctx.beginPath(); tctx.moveTo(x2, y2); tctx.lineTo(x2 - hl * Math.cos(ang - 0.48), y2 - hl * Math.sin(ang - 0.48)); tctx.lineTo(x2 - hl * Math.cos(ang + 0.48), y2 - hl * Math.sin(ang + 0.48)); tctx.closePath(); tctx.fill(); tctx.restore();
+        }
+        function drawCurvedArrow(tctx, x1, y1, x2, y2, color, lw, dir) {
+            if (Math.hypot(x2 - x1, y2 - y1) < 6) return;
+            const { cx, cy } = getCurveControlPoint(x1, y1, x2, y2, dir), ang = Math.atan2(y2 - cy, x2 - cx), hl = Math.max(10, lw * 3.8);
+            tctx.save(); tctx.strokeStyle = color; tctx.fillStyle = color; tctx.lineWidth = lw; tctx.setLineDash([lw * 3, lw * 2.5]);
+            tctx.beginPath(); tctx.moveTo(x1, y1); tctx.quadraticCurveTo(cx, cy, x2, y2); tctx.stroke();
+            tctx.setLineDash([]); tctx.beginPath(); tctx.moveTo(x2, y2); tctx.lineTo(x2 - hl * Math.cos(ang - 0.48), y2 - hl * Math.sin(ang - 0.48)); tctx.lineTo(x2 - hl * Math.cos(ang + 0.48), y2 - hl * Math.sin(ang + 0.48)); tctx.closePath(); tctx.fill(); tctx.restore();
+        }
+        function drawFreehand(tctx, pts, color, w, h, lw) { if (pts.length < 2) return; tctx.save(); tctx.strokeStyle = color; tctx.lineWidth = lw; tctx.lineCap = 'round'; tctx.beginPath(); tctx.moveTo(pts[0].x * w, pts[0].y * h); for (let i = 1; i < pts.length; i++) tctx.lineTo(pts[i].x * w, pts[i].y * h); tctx.stroke(); tctx.restore(); }
+        function drawRectZone(tctx, x1, y1, x2, y2, color, lw) { tctx.save(); tctx.strokeStyle = color; tctx.fillStyle = color + '1a'; tctx.lineWidth = lw * 0.85; tctx.setLineDash([6, 4]); const rx = Math.min(x1, x2), ry = Math.min(y1, y2), rw = Math.abs(x2 - x1), rh = Math.abs(y2 - y1); tctx.fillRect(rx, ry, rw, rh); tctx.strokeRect(rx, ry, rw, rh); tctx.restore(); }
+        function drawCircleZone(tctx, x1, y1, x2, y2, color, lw) { const r = Math.hypot(x2 - x1, y2 - y1); if (r < 3) return; tctx.save(); tctx.strokeStyle = color; tctx.fillStyle = color + '1a'; tctx.lineWidth = lw * 0.85; tctx.setLineDash([6, 4]); tctx.beginPath(); tctx.arc(x1, y1, r, 0, Math.PI * 2); tctx.fill(); tctx.stroke(); tctx.restore(); }
+
+        function drawEquip(tctx, item, w, h) {
+            const x = item.x * w, y = item.y * h, s = Math.max(10, Math.min(18, Math.min(w, h) * 0.032)) * equipScale;
+            tctx.save();
+            if (item.kind === 'markerX') { const r = s * 0.68; tctx.strokeStyle = '#0284c7'; tctx.lineWidth = 3; tctx.beginPath(); tctx.moveTo(x - r, y - r); tctx.lineTo(x + r, y + r); tctx.moveTo(x + r, y - r); tctx.lineTo(x - r, y + r); tctx.stroke(); }
+            else if (item.kind === 'cone') { tctx.fillStyle = '#f97316'; tctx.beginPath(); tctx.moveTo(x, y - s * 0.9); tctx.lineTo(x - s * 0.72, y + s * 0.65); tctx.lineTo(x + s * 0.72, y + s * 0.65); tctx.closePath(); tctx.fill(); }
+            else if (item.kind === 'pole') { tctx.strokeStyle = '#facc15'; tctx.lineWidth = 4; tctx.beginPath(); tctx.moveTo(x, y + s * 0.65); tctx.lineTo(x, y - s * 1.1); tctx.stroke(); }
+            else if (item.kind === 'goal') { const gw = s * 2.8, gh = s * 1.1; tctx.strokeStyle = '#0f172a'; tctx.lineWidth = 2; tctx.strokeRect(x - gw / 2, y - gh / 2, gw, gh); }
+            tctx.restore();
+        }
+
+        function drawTextItem(tctx, t, w, h) {
+            const x = t.x * w, y = t.y * h, fs = Math.max(12, Math.round(Math.min(w, h) * 0.028 * playerScale)), lines = String(t.text || '').split('\n'), lh = fs * 1.28;
+            tctx.save(); tctx.font = `700 ${fs}px Inter, sans-serif`; const bw = Math.max(...lines.map(l => tctx.measureText(l).width), 20) + 20, bh = lines.length * lh + 12;
+            tctx.fillStyle = pitchTheme === 'white' ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.85)'; tctx.strokeStyle = t.color; tctx.lineWidth = 1.4;
+            tctx.beginPath(); tctx.roundRect(x - bw / 2, y - bh / 2, bw, bh, 6); tctx.fill(); tctx.stroke();
+            tctx.fillStyle = t.color; tctx.textAlign = 'center'; tctx.textBaseline = 'middle';
+            lines.forEach((l, i) => tctx.fillText(l, x, y - ((lines.length - 1) * lh) / 2 + i * lh)); tctx.restore();
+        }
+
+        function drawPlayer(tctx, p, w, h) {
+            const x = p.x * w, y = p.y * h, r = getPlayerRadius(w, h);
+            tctx.save(); tctx.beginPath(); tctx.arc(x, y, r, 0, Math.PI * 2);
+            tctx.fillStyle = p.team === 'A' ? '#facc15' : '#dc2626'; tctx.fill();
+            tctx.lineWidth = 2; tctx.strokeStyle = p.team === 'A' ? '#172554' : '#ffffff'; tctx.stroke();
+            tctx.fillStyle = p.team === 'A' ? '#172554' : '#ffffff';
+            tctx.font = `800 ${Math.round(r * 0.92)}px Inter, sans-serif`; tctx.textAlign = 'center'; tctx.textBaseline = 'middle'; tctx.fillText(p.label, x, y + 0.5);
+            if (p.name) { tctx.font = `700 ${Math.max(9, Math.round(r * 0.58))}px Inter, sans-serif`; tctx.fillStyle = pitchTheme === 'white' ? '#0f172a' : '#f8fafc'; tctx.fillText(p.name, x, y + r + 11); }
+            tctx.restore();
+        }
+
+        function drawBall(tctx, b, w, h) {
+            const x = b.x * w, y = b.y * h, r = getBallRadius(w, h);
+            tctx.save(); tctx.beginPath(); tctx.arc(x, y, r, 0, Math.PI * 2); tctx.fillStyle = '#ffffff'; tctx.fill(); tctx.lineWidth = 1.6; tctx.strokeStyle = '#0f172a'; tctx.stroke(); tctx.restore();
+        }
+
+        function renderToContext(tctx, w, h) {
+            drawPitch(tctx, w, h);
+            const lw = Math.max(2.5, Math.min(w, h) * 0.006);
+            state.drawings.forEach(d => {
+                if (d.type === 'pass') drawArrow(tctx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, false, lw);
+                else if (d.type === 'run') drawArrow(tctx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, true, lw);
+                else if (d.type === 'curve') drawCurvedArrow(tctx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, lw, d.dir || 1);
+                else if (d.type === 'rect') drawRectZone(tctx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, lw);
+                else if (d.type === 'circle') drawCircleZone(tctx, d.x1 * w, d.y1 * h, d.x2 * w, d.y2 * h, d.color, lw);
+                else if (d.type === 'draw') drawFreehand(tctx, d.points, d.color, w, h, lw);
+            });
+            if (tempDrawing) {
+                if (tempDrawing.type === 'pass') drawArrow(tctx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, false, lw);
+                else if (tempDrawing.type === 'run') drawArrow(tctx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, true, lw);
+                else if (tempDrawing.type === 'curve') drawCurvedArrow(tctx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, lw, tempDrawing.dir || 1);
+                else if (tempDrawing.type === 'rect') drawRectZone(tctx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, lw);
+                else if (tempDrawing.type === 'circle') drawCircleZone(tctx, tempDrawing.x1 * w, tempDrawing.y1 * h, tempDrawing.x2 * w, tempDrawing.y2 * h, tempDrawing.color, lw);
+                else if (tempDrawing.type === 'draw') drawFreehand(tctx, tempDrawing.points, tempDrawing.color, w, h, lw);
+            }
+            (state.equip || []).forEach(i => drawEquip(tctx, i, w, h));
+            state.players.forEach(p => drawPlayer(tctx, p, w, h));
+            state.balls.forEach(b => drawBall(tctx, b, w, h));
+            (state.texts || []).forEach(t => drawTextItem(tctx, t, w, h));
+        }
+
+        function render() {
+            ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
+            ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, viewWidth, viewHeight);
+            ctx.save(); ctx.translate(panX, panY); ctx.scale(viewZoom, viewZoom);
+            renderToContext(ctx, viewWidth, viewHeight);
+            ctx.restore();
+        }
+
+        function getPointerNormPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const px = (e.clientX - rect.left - panX) / viewZoom, py = (e.clientY - rect.top - panY) / viewZoom;
+            return { x: Math.max(0.01, Math.min(0.99, px / viewWidth)), y: Math.max(0.01, Math.min(0.99, py / viewHeight)), px, py, rawX: e.clientX - rect.left, rawY: e.clientY - rect.top };
+        }
+        function findHitBall(px, py) { const r = getBallRadius(viewWidth, viewHeight) + 8; return [...state.balls].reverse().find(b => Math.hypot(b.x * viewWidth - px, b.y * viewHeight - py) <= r) || null; }
+        function findHitPlayer(px, py) { const r = getPlayerRadius(viewWidth, viewHeight) + 5; return [...state.players].reverse().find(p => Math.hypot(p.x * viewWidth - px, p.y * viewHeight - py) <= r) || null; }
+        function findHitEquip(px, py) { const r = Math.max(12, 20 * equipScale); return [...(state.equip || [])].reverse().find(i => Math.hypot(i.x * viewWidth - px, i.y * viewHeight - py) <= r) || null; }
+        function findHitText(px, py) { return [...(state.texts || [])].reverse().find(t => Math.hypot(t.x * viewWidth - px, t.y * viewHeight - py) <= 44) || null; }
+        function getNextPlayerNumber(team) { const nums = state.players.filter(p => p.team === team).map(p => parseInt(p.label, 10)).filter(n => !isNaN(n)); for (let i = 1; i <= 11; i++) if (!nums.includes(i)) return String(i); return String((nums.length ? Math.max(...nums) : 0) + 1); }
+
+        function setupPointerEvents() {
+            canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const rect = canvas.getBoundingClientRect();
+                setZoomAt(viewZoom + (e.deltaY < 0 ? 0.15 : -0.15), e.clientX - rect.left, e.clientY - rect.top);
+            }, { passive: false });
+
+            canvas.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                canvas.setPointerCapture(e.pointerId);
+                activePointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+                if (activePointers.size === 2) {
+                    isPointerDown = false; activeDragItem = null; tempDrawing = null; panStart = null;
+                    const pts = [...activePointers.values()];
+                    lastPinchDist = Math.hypot(pts[1].clientX - pts[0].clientX, pts[1].clientY - pts[0].clientY);
+                    lastPinchCenter = { x: (pts[0].clientX + pts[1].clientX) / 2, y: (pts[0].clientY + pts[1].clientY) / 2 };
+                    return;
+                }
+                isPointerDown = true; didDragMove = false;
+                const pos = getPointerNormPos(e);
+
+                if (currentTool === 'pan' || spacePanActive || e.button === 1) {
+                    panStart = { x: e.clientX - panX, y: e.clientY - panY };
+                    canvas.style.cursor = 'grabbing';
+                    return;
+                }
+
+                if (currentTool === 'select') {
+                    const hitText = findHitText(pos.px, pos.py);
+                    if (hitText) {
+                        activeDragItem = { kind: 'text', item: hitText, ox: hitText.x - pos.x, oy: hitText.y - pos.y };
+                        const now = Date.now();
+                        if (lastTapInfo.id === hitText.id && now - lastTapInfo.time < 350) { activeDragItem = null; isPointerDown = false; openTextModal(hitText); }
+                        else lastTapInfo = { id: hitText.id, time: now };
+                        return;
+                    }
+                    const hitBall = findHitBall(pos.px, pos.py); if (hitBall) { activeDragItem = { kind: 'ball', item: hitBall, ox: hitBall.x - pos.x, oy: hitBall.y - pos.y }; return; }
+                    const hitPlayer = findHitPlayer(pos.px, pos.py);
+                    if (hitPlayer) {
+                        activeDragItem = { kind: 'player', item: hitPlayer, ox: hitPlayer.x - pos.x, oy: hitPlayer.y - pos.y };
+                        const now = Date.now();
+                        if (lastTapInfo.id === hitPlayer.id && now - lastTapInfo.time < 350) { activeDragItem = null; isPointerDown = false; openEditModal(hitPlayer); }
+                        else lastTapInfo = { id: hitPlayer.id, time: now };
+                        return;
+                    }
+                    const hitEquip = findHitEquip(pos.px, pos.py); if (hitEquip) { activeDragItem = { kind: 'equip', item: hitEquip, ox: hitEquip.x - pos.x, oy: hitEquip.y - pos.y }; return; }
+                    if (viewZoom > 1.0) panStart = { x: e.clientX - panX, y: e.clientY - panY };
+                } else if (currentTool === 'text') { pendingTextPos = { x: pos.x, y: pos.y }; isPointerDown = false; openTextModal(null); }
+                else if (currentTool === 'teamA' || currentTool === 'teamB') { const team = currentTool === 'teamA' ? 'A' : 'B'; state.players.push({ id: Date.now() + Math.random(), team, label: getNextPlayerNumber(team), x: pos.x, y: pos.y }); pushHistory(); render(); }
+                else if (['cone', 'pole', 'goal', 'markerX'].includes(currentTool)) { state.equip.push({ id: Date.now() + Math.random(), kind: currentTool, x: pos.x, y: pos.y }); pushHistory(); render(); }
+                else if (currentTool === 'ball') { if (state.balls.length) { state.balls[0].x = pos.x; state.balls[0].y = pos.y; } else state.balls.push({ id: Date.now(), x: pos.x, y: pos.y }); pushHistory(); render(); }
+                else if (['pass', 'run', 'curve', 'rect', 'circle'].includes(currentTool)) tempDrawing = { id: Date.now() + Math.random(), type: currentTool, color: strokeColor, dir: currentTool === 'curve' ? curveDir : 1, x1: pos.x, y1: pos.y, x2: pos.x, y2: pos.y };
+                else if (currentTool === 'draw') tempDrawing = { id: Date.now() + Math.random(), type: 'draw', color: strokeColor, points: [{ x: pos.x, y: pos.y }] };
+                else if (currentTool === 'erase') eraseAt(pos.px, pos.py);
+            });
+
+            canvas.addEventListener('pointermove', (e) => {
+                if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+                if (activePointers.size === 2) {
+                    e.preventDefault();
+                    const pts = [...activePointers.values()];
+                    const dist = Math.hypot(pts[1].clientX - pts[0].clientX, pts[1].clientY - pts[0].clientY);
+                    const center = { x: (pts[0].clientX + pts[1].clientX) / 2, y: (pts[0].clientY + pts[1].clientY) / 2 };
+                    if (lastPinchDist && lastPinchCenter) {
+                        const rect = canvas.getBoundingClientRect();
+                        setZoomAt(viewZoom * (dist / lastPinchDist), center.x - rect.left, center.y - rect.top, center.x - lastPinchCenter.x, center.y - lastPinchCenter.y);
+                    }
+                    lastPinchDist = dist; lastPinchCenter = center;
+                    return;
+                }
+                if (!isPointerDown) return;
+                e.preventDefault();
+                if (panStart) { panX = e.clientX - panStart.x; panY = e.clientY - panStart.y; clampPan(); render(); return; }
+                const pos = getPointerNormPos(e);
+                if (currentTool === 'select' && activeDragItem) { activeDragItem.item.x = Math.max(0.02, Math.min(0.98, pos.x + activeDragItem.ox)); activeDragItem.item.y = Math.max(0.02, Math.min(0.98, pos.y + activeDragItem.oy)); didDragMove = true; render(); }
+                else if (tempDrawing && ['pass', 'run', 'curve', 'rect', 'circle'].includes(tempDrawing.type)) { tempDrawing.x2 = pos.x; tempDrawing.y2 = pos.y; render(); }
+                else if (tempDrawing && tempDrawing.type === 'draw') { const last = tempDrawing.points[tempDrawing.points.length - 1]; if (Math.hypot(pos.x - last.x, pos.y - last.y) > 0.004) { tempDrawing.points.push({ x: pos.x, y: pos.y }); render(); } }
+                else if (currentTool === 'erase') eraseAt(pos.px, pos.py);
+            });
+
+            const endPointer = (e) => {
+                if (e && activePointers.has(e.pointerId)) activePointers.delete(e.pointerId);
+                if (activePointers.size < 2) { lastPinchDist = null; lastPinchCenter = null; }
+                if (!isPointerDown) return;
+                isPointerDown = false; panStart = null;
+                canvas.style.cursor = (currentTool === 'pan' || spacePanActive) ? 'grab' : 'default';
+                if (activeDragItem && didDragMove) pushHistory();
+                activeDragItem = null;
+                if (tempDrawing) {
+                    if (['pass', 'run', 'curve', 'rect', 'circle'].includes(tempDrawing.type) && Math.hypot((tempDrawing.x2 - tempDrawing.x1) * viewWidth, (tempDrawing.y2 - tempDrawing.y1) * viewHeight) > 8) { state.drawings.push(tempDrawing); pushHistory(); }
+                    else if (tempDrawing.type === 'draw' && tempDrawing.points.length > 1) { state.drawings.push(tempDrawing); pushHistory(); }
+                    tempDrawing = null;
+                }
+                render();
+            };
+            canvas.addEventListener('pointerup', endPointer);
+            canvas.addEventListener('pointercancel', endPointer);
+        }
+
+        function eraseAt(px, py) {
+            const ht = findHitText(px, py); if (ht) { state.texts = state.texts.filter(t => t.id !== ht.id); pushHistory(); render(); return; }
+            const hb = findHitBall(px, py); if (hb) { state.balls = state.balls.filter(b => b.id !== hb.id); pushHistory(); render(); return; }
+            const hp = findHitPlayer(px, py); if (hp) { state.players = state.players.filter(p => p.id !== hp.id); pushHistory(); render(); return; }
+            const he = findHitEquip(px, py); if (he) { state.equip = state.equip.filter(i => i.id !== he.id); pushHistory(); render(); }
+        }
+
+        function openTextModal(item) { editingTextId = item ? item.id : null; document.getElementById('textLabelInput').value = item ? item.text : ''; document.getElementById('btnDeleteText').classList.toggle('hidden', !item); document.getElementById('textModal').classList.remove('hidden'); }
+        function closeTextModal() { editingTextId = null; pendingTextPos = null; document.getElementById('textModal').classList.add('hidden'); }
+        function saveTextLabel() { const v = document.getElementById('textLabelInput').value.trim(); if (v) { if (editingTextId !== null) { const t = state.texts.find(x => x.id === editingTextId); if (t) t.text = v; } else if (pendingTextPos) state.texts.push({ id: Date.now() + Math.random(), text: v, color: strokeColor, x: pendingTextPos.x, y: pendingTextPos.y }); pushHistory(); render(); } closeTextModal(); }
+        function deleteEditingText() { if (editingTextId !== null) { state.texts = state.texts.filter(t => t.id !== editingTextId); pushHistory(); render(); } closeTextModal(); }
+
+        function openNotesModal() { document.getElementById('notesTitleInput').value = notesData.title || ''; document.getElementById('notesBodyInput').value = notesData.body || ''; document.getElementById('includeNotesOnExport').checked = !!notesData.includeOnExport; document.getElementById('notesModal').classList.remove('hidden'); }
+        function closeNotesModal() { document.getElementById('notesModal').classList.add('hidden'); }
+        function saveNotes() { notesData = { title: document.getElementById('notesTitleInput').value.trim(), body: document.getElementById('notesBodyInput').value, includeOnExport: document.getElementById('includeNotesOnExport').checked }; closeNotesModal(); }
+        function exportNotesPagePNG() { const off = document.createElement('canvas'); off.width = 1240; off.height = 1754; const octx = off.getContext('2d'); octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, 1240, 1754); octx.fillStyle = '#0f172a'; octx.font = '800 36px Inter, sans-serif'; octx.fillText(notesData.title || 'Notatki', 70, 90); octx.font = '500 26px Inter, sans-serif'; (notesData.body || '').split('\n').forEach((l, i) => octx.fillText(l, 70, 170 + i * 40)); const a = document.createElement('a'); a.download = `notatki_${todayISO()}.png`; a.href = off.toDataURL('image/png'); a.click(); }
+
+        function openEditModal(p) { editingPlayerId = p.id; document.getElementById('editNumberInput').value = p.label || ''; document.getElementById('editNameInput').value = p.name || ''; document.getElementById('editModal').classList.remove('hidden'); }
+        function closeEditModal() { editingPlayerId = null; document.getElementById('editModal').classList.add('hidden'); }
+        function savePlayerNumber() { const p = state.players.find(x => x.id === editingPlayerId); if (p) { const v = document.getElementById('editNumberInput').value.trim().toUpperCase(); if (v) p.label = v; p.name = document.getElementById('editNameInput').value.trim(); pushHistory(); render(); } closeEditModal(); }
+        function deleteEditingPlayer() { state.players = state.players.filter(p => p.id !== editingPlayerId); pushHistory(); render(); closeEditModal(); }
+
+        function openClearModal() { document.getElementById('clearModal').classList.remove('hidden'); }
+        function closeClearModal() { document.getElementById('clearModal').classList.add('hidden'); }
+        function confirmClearAll() { state = { players: [], balls: [], equip: [], texts: [], drawings: [] }; pushHistory(); render(); closeClearModal(); }
+
+        function openLibraryModal() { syncLibraryFolderSelects(); renderLibraryList(); document.getElementById('libraryModal').classList.remove('hidden'); }
+        function closeLibraryModal() { document.getElementById('libraryModal').classList.add('hidden'); }
+        function syncLibraryFolderSelects() { const folders = readLibraryFolders(), opts = '<option value="">Bez folderu</option>' + folders.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`).join(''); document.getElementById('libSaveFolder').innerHTML = opts; document.getElementById('libFilterFolder').innerHTML = '<option value="ALL">Wszystkie foldery</option><option value="NONE">Bez folderu</option>' + folders.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`).join(''); }
+        function createLibraryFolder() { const inp = document.getElementById('newFolderName'), name = inp.value.trim(); if (!name) return; const f = readLibraryFolders(); f.push({ id: `fld_${Date.now()}`, name }); writeLibraryFolders(f); inp.value = ''; syncLibraryFolderSelects(); renderLibraryList(); }
+        function deleteActiveFolder() { const id = document.getElementById('libFilterFolder').value; if (!id || id === 'ALL' || id === 'NONE') return; writeLibraryFolders(readLibraryFolders().filter(f => f.id !== id)); writeLibrary(readLibrary().map(x => x.folderId === id ? { ...x, folderId: null } : x)); syncLibraryFolderSelects(); renderLibraryList(); }
+        function renderLibraryList() { const list = document.getElementById('libraryList'), filter = document.getElementById('libFilterFolder').value || 'ALL', items = readLibrary().filter(x => filter === 'ALL' ? true : filter === 'NONE' ? !x.folderId : x.folderId === filter); list.innerHTML = items.length ? items.map(it => `<div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-xs font-bold text-white">${escapeHtml(it.name)}</div><div class="flex gap-1.5"><button onclick="loadProjectFromLibrary(${it.id})" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold">Wczytaj</button><button onclick="deleteProjectFromLibrary(${it.id})" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-bold">Usuń</button></div></div>`).join('') : '<div class="text-xs text-slate-500 text-center py-6">Brak zapisów.</div>'; }
+        function saveProjectToLibrary() { const name = document.getElementById('libSaveName').value.trim(); if (!name) return; saveCurrentFrame(); const items = readLibrary(); items.unshift({ id: Date.now(), name, folderId: document.getElementById('libSaveFolder').value || null, appMode, pitchMode, pitchTheme, playerScale, equipScale, frames: cloneState(frames), notesData: cloneState(notesData) }); writeLibrary(items); document.getElementById('libSaveName').value = ''; renderLibraryList(); showToast('Zapisano'); }
+        function loadProjectFromLibrary(id) { const it = readLibrary().find(x => x.id === id); if (!it) return; appMode = it.appMode || 'match'; pitchMode = it.pitchMode || 'full'; pitchTheme = it.pitchTheme || 'white'; playerScale = it.playerScale || 1.0; equipScale = it.equipScale || 1.0; notesData = it.notesData ? cloneState(it.notesData) : { title: '', body: '', includeOnExport: false }; frames = it.frames ? cloneState(it.frames) : [cloneState(state)]; currentFrameIndex = 0; state = cloneState(frames[0]); resetZoom(); syncScaleLabels(); syncHeaderUI(); renderFramesUI(); resizeCanvas(); closeLibraryModal(); switchWorkspace('board'); }
+        function deleteProjectFromLibrary(id) { writeLibrary(readLibrary().filter(x => x.id !== id)); renderLibraryList(); }
+        function exportLibraryJSON() { const blob = new Blob([JSON.stringify({ version: 3, libraryFolders: readLibraryFolders(), library: readLibrary(), training: readTrainingStore() }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob), a = document.createElement('a'); a.download = `pakiet_${todayISO()}.json`; a.href = url; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+        function importLibraryJSON(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(String(r.result)); if (Array.isArray(d.libraryFolders)) writeLibraryFolders(d.libraryFolders); if (Array.isArray(d.library)) writeLibrary(d.library); if (d.training) writeTrainingStore(d.training); syncLibraryFolderSelects(); renderLibraryList(); updateNavBadge(); showToast('Zaimportowano'); } catch { showToast('Błędny plik .JSON'); } }; r.readAsText(f); e.target.value = ''; }
+
+        function exportPNG() {
+            const off = document.createElement('canvas'); off.width = Math.round(viewWidth * 2); off.height = Math.round(viewHeight * 2);
+            const octx = off.getContext('2d'); octx.setTransform(2, 0, 0, 2, 0, 0); renderToContext(octx, viewWidth, viewHeight);
+            const a = document.createElement('a'); a.download = `tablica_${todayISO()}.png`; a.href = off.toDataURL('image/png'); a.click();
+            if (notesData.includeOnExport && (notesData.body || notesData.title)) setTimeout(exportNotesPagePNG, 300); else showToast('Zapisano PNG');
+        }
+
+        function setupKeyboardShortcuts() {
+            window.addEventListener('keydown', (e) => {
+                if (workspace !== 'board') return;
+                const tag = document.activeElement?.tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+                if (e.code === 'Space') { spacePanActive = true; canvas.style.cursor = 'grab'; }
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+                else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+            });
+            window.addEventListener('keyup', (e) => {
+                if (e.code === 'Space') { spacePanActive = false; canvas.style.cursor = currentTool === 'pan' ? 'grab' : 'default'; }
+            });
+        }
+    </script>
+</body>
+</html>
