@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'tablica-taktyczna-v4';
+const CACHE_VERSION = 'tablica-taktyczna-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
